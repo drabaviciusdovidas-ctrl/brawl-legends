@@ -4,8 +4,6 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const view = $("#view");
 const BL = window.BL;
 const SITE = BL.site;
-// Аккаунты и API живут на хабе (Render); сайт на GitHub Pages ходит туда.
-const API = (SITE.api || "").replace(/\/$/, "");
 
 /* =====================  Иконки  ===================== */
 const I = {
@@ -50,7 +48,13 @@ const I = {
   sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
-const tx = (n, cls = "", alt = "") => `<img class="tx ${cls}" src="tx/${n}.png" alt="${alt}" loading="lazy" draggable="false">`;
+/* Векторные (SVG) версии: чёткие на любом масштабе и Retina/4K. Остальное — пиксель-арт текстуры игры. */
+const TX_VEC = { logo_big: "logo.svg", logo_small: "logo.svg", goldcoin: "tx/goldcoin.svg", gravicoin: "tx/gravicoin.svg", starcoin: "tx/starcoin.svg", stardrop: "tx/stardrop.svg", trophy: "tx/trophy.svg" };
+const tx = (n, cls = "", alt = "") => TX_VEC[n]
+  ? `<img class="tx vec ${cls}" src="${TX_VEC[n]}" alt="${alt}" loading="lazy" draggable="false">`
+  : `<img class="tx ${cls}" src="tx/${n}.png" alt="${alt}" loading="lazy" draggable="false">`;
+/* Плашка привилегии: живой текст + CSS-градиент вместо пиксельной картинки tag_*.png */
+const rtag = (r, cls = "") => `<span class="rtag ${cls}" style="--rc:${r.color}">${esc(r.name)}</span>`;
 const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ""}</svg>`;
 
 /* =====================  Утилиты  ===================== */
@@ -97,10 +101,9 @@ function burst(x, y) {
   }
 }
 
-// На GitHub Pages аккаунты работают через хаб (SITE.api); без него сайт — только витрина.
-const STATIC = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /github\.io$/.test(location.hostname) && !(window.BL && BL.site && BL.site.api);
+// На GitHub Pages API живёт на отдельном сервере (SITE.api), на самом хабе — по относительному адресу.
+const API = /github\.io$/.test(location.hostname) && SITE.api ? SITE.api.replace(/\/$/, "") : "";
 async function api(path, { method = "GET", body } = {}) {
-  if (STATIC) throw new Error("Аккаунты пока работают только в лаунчере Brawl Legends");
   const headers = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
   const r = await fetch(`${API}/api${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
@@ -114,13 +117,6 @@ async function api(path, { method = "GET", body } = {}) {
 }
 async function servers() {
   if (serversCache && Date.now() - serversCache.t < 15000) return serversCache.v;
-  if (STATIC) {
-    try {
-      const j = await fetch(`https://api.mcsrvstat.us/3/${SITE.ip}`).then((r) => r.json());
-      const v = [{ status: { online: !!j.online, players: j.players?.online ?? 0, max: j.players?.max ?? 0, ping_ms: null } }];
-      serversCache = { t: Date.now(), v }; return v;
-    } catch { return []; }
-  }
   try { const v = await api("/servers"); serversCache = { t: Date.now(), v }; return v; } catch { return []; }
 }
 
@@ -257,7 +253,7 @@ function renderNav() {
     const av = me.minecraft ? `<img src="${head(me.minecraft.uuid, 30)}" alt="">` : `<img src="logo.png" alt="">`;
     right.innerHTML = `${isStaffAdmin() ? `<a class="btn sm admin-btn" href="#/admin">${ic("shield")}Админка</a>` : ""}<a class="chip-user${me.role ? " staff r-" + me.role : ""}" href="#/cabinet">${av}<span>${esc(me.login)}</span>${me.role ? `<i class="chip-role r-${me.role}">${esc(ROLES[me.role] || "")}</i>` : ""}</a>`;
   } else {
-    right.innerHTML = STATIC ? `<a class="btn sm" href="download/BrawlLegends-Launcher-setup.exe">Скачать лаунчер</a>` : `<a class="btn ghost sm" href="#/login">Войти</a><a class="btn sm" href="#/register">Регистрация</a>`;
+    right.innerHTML = `<a class="btn ghost sm" href="#/login">Войти</a><a class="btn sm" href="#/register">Регистрация</a>`;
   }
 }
 
@@ -412,7 +408,7 @@ const pages = {
             <a class="btn big shine" href="${SITE.launcher}">${ic("download")}Скачать лаунчер</a>
             <a class="btn big blue" href="#/tree">${ic("tree")}Дерево веток</a>
           </div>
-          <div class="hero-mini"><span>${ic("check")}Свой лаунчер с модами на FPS</span><span>${ic("check")}Только лицензия</span><span>${ic("check")}Бесплатно</span></div>
+          <div class="hero-mini"><span>${ic("check")}Свой лаунчер с модами на FPS</span><span>${ic("check")}Вход по аккаунту сайта</span><span>${ic("check")}Бесплатно</span></div>
         </div>
         <div id="ipBox">${ipCard(null)}</div>
       </div>
@@ -575,7 +571,7 @@ const pages = {
         <section class="gch card" id="g-start"><div class="gch-h"><span class="gn">1</span>${tx("g_basics", "gch-tx")}<h2>Первый вход</h2></div>
           <ol class="gsteps">
             <li><b>Скачай лаунчер.</b> Он сам поставит Minecraft ${esc(SITE.version)} с Fabric и модами на FPS, заранее скачает ресурспак. <a href="${SITE.launcher}">Скачать</a></li>
-            <li><b>Создай аккаунт</b> на сайте или прямо в лаунчере, затем один раз привяжи лицензию через Microsoft.</li>
+            <li><b>Создай аккаунт</b> на сайте или прямо в лаунчере — твой логин станет ником в игре.</li>
             <li><b>Нажми «Играть».</b> На сервере придумай пароль: <kbd class="cmd">/reg пароль пароль</kbd>, в следующий раз — <kbd class="cmd">/login пароль</kbd>.</li>
             <li><b>Разреши ресурспак.</b> Без него не будет моделей брони, иконок и интерфейса.</li>
           </ol>
@@ -689,7 +685,7 @@ const pages = {
     <section class="section"><div class="wrap">
       <div class="rank-ladder">${all.map((r, i) => `<div class="card rank pop lift rk-${r.id} ${r.top ? "top" : ""}" style="--rc:${r.color};--d:${i * 40}ms">
         <div class="stripe"></div><div class="rk-lv">${i + 1}</div>${r.top ? `<div class="rk-crown">${ic("crown")}</div>` : ""}
-        <div class="rk-top">${tx("tag_" + r.id, "rk-tagbig", r.name)}<span class="sr">${esc(r.name)}</span></div>
+        <div class="rk-top">${rtag(r, "rk-tagbig")}<span class="sr">${esc(r.name)}</span></div>
         <div class="rk-price"><b>${r.price}</b>₽</div>
         
         <div class="rk-store"><span data-tip="Строк в рюкзаке /backpack">${ic("case")}${r.backpack}</span>${r.ender ? `<span data-tip="Рядов в эндер-сундуке /ec">${ic("safe")}${r.ender}</span>` : ""}<span data-tip="Новых команд">${ic("bolt")}${r.perks.length}</span></div>
@@ -767,7 +763,7 @@ const pages = {
       <div class="field"><label for="email">Почта</label><input id="email" type="email" autocomplete="email" required></div>
       <div class="field"><label for="pw">Пароль</label><div class="pw-wrap"><input id="pw" type="password" autocomplete="new-password" required><button type="button" class="eye" data-eye="pw" aria-label="Показать пароль">👁</button></div><div class="pw-meter"><i id="meter"></i></div><span class="hint" id="pwHint">Минимум 8 символов</span></div>
       <div class="field"><label for="pw2">Повтори пароль</label><input id="pw2" type="password" autocomplete="new-password" required></div>
-      <label class="check"><input type="checkbox" id="agree"><span class="cb"></span><span>Я понимаю, что для лаунчера нужна лицензия Minecraft: Java Edition, и согласен с правилами сервера.</span></label>
+      <label class="check"><input type="checkbox" id="agree"><span class="cb"></span><span>Я согласен с правилами сервера.</span></label>
       <div class="form-error" id="err" hidden></div>
       <button class="btn wide" style="margin-top:18px" id="sub">Создать аккаунт</button>
       <div class="form-foot">Уже есть аккаунт? <a href="#/login">Войти</a></div>
@@ -829,20 +825,18 @@ const pages = {
         <div class="pf-bg"></div>
         <img class="skin" id="pfSkin" src="${mc ? `https://mc-heads.net/body/${mc.uuid}/120` : "logo.png"}" alt="">
         <h3 style="font-size:24px">${esc(me.login)}</h3>${roleBadge(me.role, "pf-role")}
-        <span class="pf-badge ${mc ? "ok" : ""}">${mc ? ic("check") + "Лицензия привязана" : ic("warn") + "Без лицензии"}</span>
+        <span class="pf-badge ok">${ic("user")}Ник в игре: ${esc(me.game_name || me.login)}</span>
         <div class="kv">
           <div><span>Почта</span><b>${esc(me.email)}</b></div>
           <div><span>С нами с</span><b>${since}</b></div>
-          <div><span>Minecraft</span><b>${mc ? esc(mc.name) : "не привязан"}</b></div>
+          <div><span>Ник в игре</span><b>${esc(me.game_name || me.login)}</b></div>
         </div>
         ${isStaffAdmin() ? `<a class="btn wide admin-btn" style="margin-top:18px" href="#/admin">${ic("shield")}Админ-панель</a>` : ""}
         <a class="btn wide" style="margin-top:18px" href="${SITE.launcher}">${ic("download")}Скачать лаунчер</a>
         <button class="btn ghost wide" style="margin-top:10px" id="logout">Выйти</button>
       </aside>
       <div class="grid" style="align-content:start">
-        ${mc
-          ? `<div class="card notice ok pop">${ic("check")}<div>Minecraft <b>${esc(mc.name)}</b> привязан — лицензия подтверждена. Входи в лаунчер и жми «Играть».</div></div>`
-          : `<div class="card notice warn pop">${ic("warn")}<div>Minecraft ещё не привязан. Открой лаунчер, войди этим аккаунтом и нажми «Привязать Minecraft» — войди аккаунтом Microsoft с лицензией.</div></div>`}
+        <div class="card notice ok pop">${ic("check")}<div>Твой ник в игре — <b>${esc(me.game_name || me.login)}</b>. Скачай лаунчер, войди этим аккаунтом и жми «Играть». На сервере один раз придумай пароль: <kbd class="cmd">/reg пароль пароль</kbd>.</div></div>
         <div class="grid g2">
           <div class="card pop"><h3 class="ch">${ic("bolt")}Сервер</h3><div id="srv" class="muted">Проверяем…</div></div>
           <div class="card pop"><h3 class="ch">${ic("route")}Мой путь</h3>${goal && BL.gods[goal] ? `<div class="mini-goal">${godEmblem(goal, "sm")}<div><b>${esc(BL.gods[goal].name)}</b><div class="muted tiny">${TREE.pathTo(goal).length} ступеней маршрута</div></div><a class="btn sm blue" href="#/tree">Открыть</a></div>` : `<p class="muted" style="margin:0">Цель не выбрана. <a href="#/tree">Выбрать бога</a></p>`}</div>
@@ -899,7 +893,7 @@ const pages = {
     $("#adm").innerHTML = `
       <div class="grid g3 adm-stats">
         <div class="card pop"><b class="big">${D.stats.accounts}</b><span class="muted">аккаунтов</span></div>
-        <div class="card pop"><b class="big">${D.stats.linked}</b><span class="muted">с лицензией</span></div>
+        <div class="card pop"><b class="big">${D.stats.linked}</b><span class="muted">играли через лаунчер</span></div>
         <div class="card pop"><b class="big">${D.staff.length}</b><span class="muted">в команде</span></div>
       </div>
       <div class="grid g2" style="margin-top:16px;align-items:start">
@@ -921,7 +915,7 @@ const pages = {
         </div>
       </div>`;
     const accRows = (q) => D.accounts.filter((a) => !q || [a.login, a.game_name, a.minecraft].some((x) => x && x.toLowerCase().includes(q))).map((a) =>
-      `<div class="adm-acc-row"><div><b>${esc(a.login)}</b> ${roleBadge(a.role)}<div class="muted tiny">игровой ник: ${esc(a.game_name || "—")} · лицензия: ${esc(a.minecraft || "нет")}</div></div><span class="muted tiny">${date(a.created_at)}</span></div>`).join("") || `<p class="muted">Не найдено.</p>`;
+      `<div class="adm-acc-row"><div><b>${esc(a.login)}</b> ${roleBadge(a.role)}<div class="muted tiny">игровой ник: ${esc(a.game_name || "—")} · Minecraft: ${esc(a.minecraft || "—")}</div></div><span class="muted tiny">${date(a.created_at)}</span></div>`).join("") || `<p class="muted">Не найдено.</p>`;
     $("#accList").innerHTML = accRows("");
     $("#accQ").oninput = (e) => { $("#accList").innerHTML = accRows(e.target.value.trim().toLowerCase()); };
     const readNews = () => { $$("#anList .adm-news").forEach((el) => { const n = news[+el.dataset.i]; n.title = el.querySelector(".an-title").value; n.tag = el.querySelector(".an-tag").value; n.date = el.querySelector(".an-date").value; n.text = el.querySelector(".an-text").value; }); };
@@ -1072,10 +1066,10 @@ async function bindSkin() {
   try {
     const info = await api("/me/skin"); SKIN.saved = info;
     if (info.has) {
-      setModelUi(info.model); SKIN.url = info.url + "?t=" + info.updated;
+      setModelUi(info.model); SKIN.url = API + info.url + "?t=" + info.updated;
       skinState("Загружен " + new Date(info.updated * 1000).toLocaleDateString("ru-RU"), "ok");
       const img = new Image(); img.onload = () => { renderFaces(img); const pf = $("#pfSkin"); if (pf && !me.minecraft) { pf.src = drawFace(img, 120); pf.classList.add("face"); } }; img.src = SKIN.url;
-      $("#skDl").hidden = false; $("#skDl").href = info.url; $("#skDl").setAttribute("download", me.login + ".png"); $("#skDel").hidden = false;
+      $("#skDl").hidden = false; $("#skDl").href = API + info.url; $("#skDl").setAttribute("download", me.login + ".png"); $("#skDel").hidden = false;
       showGameCmd(info);
     } else skinState("Не загружен");
   } catch (e) { skinState("Ошибка: " + e.message, "bad"); }
@@ -1151,7 +1145,7 @@ function confirmInline(btn) {
 
 function showGameCmd(info) {
   const box = $("#skGame"); if (!box || !info?.has) return;
-  const full = location.origin + info.url;
+  const full = (API || location.origin) + info.url;
   const cmd = `/skin url ${full} ${info.model === "slim" ? "slim" : "classic"}`;
   box.hidden = false; $("#skCmd code").textContent = cmd; $("#skCmd").onclick = () => copyText(cmd, "Команда скопирована");
 }
@@ -1161,19 +1155,21 @@ function showGameCmd(info) {
 let shopCache = null;
 async function shopInfo() { if (!shopCache) { try { shopCache = await api("/shop"); } catch { shopCache = { products: [], providers: [], external: [], delivery_ready: false, offline: true }; } } return shopCache; }
 
-const PROV_TX = { yookassa: "goldcoin", freekassa: "gravicoin", stripe: "starcoin", paypal: "stardrop" };
+const PROV_TX = { yookassa: "goldcoin", freekassa: "gravicoin", stripe: "starcoin", paypal: "stardrop", demo: "s_shop" };
 async function openBuy(rankId) {
   const r = BL.ranks.find((x) => x.id === rankId); if (!r) return;
   const info = await shopInfo(); const prod = info.products.find((p) => p.id === rankId);
   const nick = (me && (me.game_name || me.minecraft?.name)) || load("buyNick") || "";
-  const ru = info.providers.filter((p) => p.region === "ru"), intl = info.providers.filter((p) => p.region === "intl");
-  const price = (p) => (p.currency === "EUR" ? (prod?.price_eur ? `${prod.price_eur.toFixed(2)} €` : "—") : `${prod?.price_rub ?? r.price} ₽`);
+  const ru = info.providers.filter((p) => p.region === "ru"), intl = info.providers.filter((p) => p.region === "intl"), test = info.providers.filter((p) => p.region === "test");
+  let promo = { code: "", percent: 0 };
+  const off = (v) => Math.round(v * (100 - promo.percent)) / 100;
+  const price = (p) => (p.currency === "EUR" ? (prod?.price_eur ? `${off(prod.price_eur).toFixed(2)} €` : "—") : `${off(prod?.price_rub ?? r.price)} ₽`);
   const provBtn = (p) => `<button type="button" class="pay-opt" data-prov="${p.id}" ${p.currency === "EUR" && !prod?.price_eur ? "disabled" : ""}>${tx(PROV_TX[p.id] || "goldcoin", "po-tx")}<span><b>${esc(p.name)}</b><small>${esc(p.methods)}</small></span><em>${price(p)}</em></button>`;
   const ext = (info.external || []).map((e) => `<a class="pay-opt ext" href="${esc(e.url)}" target="_blank" rel="noopener">${tx("s_shop", "po-tx")}<span><b>${esc(e.name)}</b><small>${esc(e.note)}</small></span><em>${ic("arrow")}</em></a>`).join("");
   const none = !info.providers.length && !ext;
   const d = $("#drawer");
   d.innerHTML = `<div class="dr-top"><div class="crumbs"><span>Привилегии</span><span>›</span><span>Покупка</span></div><button class="x" data-close aria-label="Закрыть">${ic("close")}</button></div>
-    <div class="buy-head rk-${r.id}" style="--rc:${r.color}">${tx("tag_" + r.id, "buy-tag", r.name)}<div class="buy-price"><b>${prod?.price_rub ?? r.price}</b> ₽${prod?.price_eur ? `<small>или ${prod.price_eur.toFixed(2)} €</small>` : ""}</div></div>
+    <div class="buy-head rk-${r.id}" style="--rc:${r.color}">${rtag(r, "buy-tag")}<div class="buy-price"><b>${prod?.price_rub ?? r.price}</b> ₽${prod?.price_eur ? `<small>или ${prod.price_eur.toFixed(2)} €</small>` : ""}</div></div>
     <ul class="buy-perks">${r.perks.slice(0, 4).map(([c, dd]) => `<li><code>${esc(c)}</code> ${esc(dd)}</li>`).join("")}${r.perks.length > 4 ? `<li class="muted">и ещё ${r.perks.length - 4}…</li>` : ""}</ul>
     <form id="buyForm" novalidate>
       <div class="field"><label for="buyNick">Ник на сервере</label><input id="buyNick" value="${esc(nick)}" maxlength="16" autocomplete="off" placeholder="например _Dov1s_" required><span class="hint">Привилегия выдаётся на этот ник. Можно купить в подарок другу.</span></div>
@@ -1181,18 +1177,31 @@ async function openBuy(rankId) {
       ${ru.length ? `<div class="dl-h">🇷🇺 Россия и СНГ</div><div class="pay-list">${ru.map(provBtn).join("")}</div>` : ""}
       ${intl.length ? `<div class="dl-h">🌍 Другие страны</div><div class="pay-list">${intl.map(provBtn).join("")}</div>` : ""}
       ${ext ? `<div class="dl-h">Донат-магазины</div><div class="pay-list">${ext}</div>` : ""}
+      ${test.length ? `<div class="callout warn demo-note">${ic("warn")}<span><b>Тестовый режим.</b> Реальная оплата ещё не подключена: деньги не списываются, привилегия не выдаётся. Можно проверить, как работает оформление.</span></div><div class="dl-h">🧪 Тест</div><div class="pay-list">${test.map(provBtn).join("")}</div>` : ""}
+      ${info.promo_enabled ? `<div class="field promo-f"><label for="buyPromo">Промокод</label><div class="promo-row"><input id="buyPromo" maxlength="32" autocomplete="off" placeholder="если есть"><button type="button" class="btn ghost" id="promoBtn">Применить</button></div><span class="hint" id="promoHint"></span></div>` : ""}
       <div class="form-error" id="buyErr" hidden></div>
       <label class="check"><input type="checkbox" id="buyAgree"><span class="cb"></span><span>Я понимаю, что покупаю игровую привилегию для ника выше и что выдача автоматическая.</span></label>
     </form>
     ${info.delivery_ready === false && !none ? `<p class="hint" style="margin-top:12px">Выдача после оплаты — в течение нескольких минут.</p>` : ""}`;
   document.body.classList.add("drawer-open"); d.scrollTop = 0;
+  // Промокод: проверяем на сервере и пересчитываем цены на кнопках.
+  $("#promoBtn")?.addEventListener("click", async () => {
+    const code = $("#buyPromo").value.trim(), hint = $("#promoHint");
+    if (!code) { promo = { code: "", percent: 0 }; hint.textContent = ""; }
+    else {
+      try { const res = await api("/shop/promo", { method: "POST", body: { code, product: rankId } }); promo = { code, percent: res.percent }; hint.textContent = `Скидка ${res.percent}% — новая цена ${res.price_rub} ₽`; hint.className = "hint ok"; }
+      catch (e) { promo = { code: "", percent: 0 }; hint.textContent = e.message; hint.className = "hint bad"; }
+    }
+    $$("#buyForm .pay-opt[data-prov]").forEach((b) => { const p = info.providers.find((x) => x.id === b.dataset.prov); if (p) b.querySelector("em").textContent = price(p); });
+    $(".buy-price b").textContent = off(prod?.price_rub ?? r.price);
+  });
   $$("#buyForm .pay-opt[data-prov]").forEach((b) => b.addEventListener("click", async () => {
     const err = $("#buyErr"); err.hidden = true;
     const n = $("#buyNick").value.trim();
     if (!/^[A-Za-z0-9_]{3,16}$/.test(n)) { err.textContent = "Ник: 3–16 символов — латиница, цифры и _"; err.hidden = false; $("#buyNick").focus(); return; }
     if (!$("#buyAgree").checked) { err.textContent = "Поставь галочку подтверждения"; err.hidden = false; return; }
     save("buyNick", n); b.classList.add("busy");
-    try { const res = await api("/shop/buy", { method: "POST", body: { product: rankId, nick: n, provider: b.dataset.prov } }); save("lastOrder", res.order); location.href = res.url; }
+    try { const res = await api("/shop/buy", { method: "POST", body: { product: rankId, nick: n, provider: b.dataset.prov, promo: promo.code } }); save("lastOrder", res.order); location.href = res.url; }
     catch (e) { err.textContent = e.message; err.hidden = false; b.classList.remove("busy"); }
   }));
 }
@@ -1203,11 +1212,12 @@ const ORDER_STATE = {
   paid: ["Оплачено — выдаём", "Платёж получен. Выдаём привилегию на сервере…", "goldcoin", "paid"],
   delivered: ["Готово!", "Привилегия выдана. Перезайди на сервер, если ты был онлайн.", "trophy", "ok"],
   canceled: ["Платёж отменён", "Деньги не списаны. Можно попробовать ещё раз.", "g_quests", "bad"],
+  demo_paid: ["Тестовый заказ оформлен", "Это проверка: деньги не списаны и привилегия не выдана. Когда подключим кассу, здесь будет настоящая выдача.", "s_shop", "ok"],
 };
 function orderCard(p, big = false) {
   const st = ORDER_STATE[p.status] || ORDER_STATE.created; const r = BL.ranks.find((x) => x.id === p.product);
   return `<div class="order ${st[3]} ${big ? "big" : ""}">${tx(st[2], "or-tx")}<div class="or-main"><b>${esc(st[0])}</b>${big ? `<p>${esc(st[1])}</p>` : ""}
-    <div class="or-meta">${r ? tx("tag_" + r.id, "or-tag", r.name) : esc(p.product)}<span>для <b>${esc(p.nick)}</b></span><span>${esc(p.amount)} ${p.currency === "RUB" ? "₽" : "€"}</span><span class="muted">${new Date(p.created_at * 1000).toLocaleString("ru-RU")}</span></div>
+    <div class="or-meta">${r ? rtag(r, "or-tag") : esc(p.product)}<span>для <b>${esc(p.nick)}</b></span><span>${esc(p.amount)} ${p.currency === "RUB" ? "₽" : "€"}</span><span class="muted">${new Date(p.created_at * 1000).toLocaleString("ru-RU")}</span></div>
     ${p.error ? `<div class="or-err">${esc(p.error)}</div>` : ""}<div class="or-id">Заказ ${esc(p.id)}</div></div></div>`;
 }
 
@@ -1223,6 +1233,13 @@ pages.pay = async function () {
     try {
       const p = await api(`/shop/check/${encodeURIComponent(id)}`, { method: "POST" });
       $("#payBox").innerHTML = orderCard(p, true);
+      // Тестовая оплата: вместо кассы — кнопка подтверждения прямо здесь.
+      if (p.provider === "demo" && p.status === "created") {
+        $("#payBox").insertAdjacentHTML("beforeend", `<div class="callout warn" style="margin-top:12px">${ic("warn")}<span><b>Тестовый режим:</b> деньги не списываются, привилегия не выдаётся.</span></div><button class="btn big shine" id="demoPay" style="margin-top:12px">Подтвердить тестовую оплату</button>`);
+        $("#demoPay").onclick = async () => { try { const r2 = await api(`/shop/demo/${encodeURIComponent(id)}`, { method: "POST" }); $("#payBox").innerHTML = orderCard(r2, true); burst(innerWidth / 2, 260); } catch (e) { toast(e.message); } };
+        return;
+      }
+      if (p.status === "demo_paid") { return; }
       if (p.status === "delivered") { burst(innerWidth / 2, 260); return; }
       if (p.status === "canceled") return;
     } catch (e) { $("#payBox").innerHTML = `<div class="callout warn">${ic("warn")}<span>${esc(e.message)}</span></div>`; }

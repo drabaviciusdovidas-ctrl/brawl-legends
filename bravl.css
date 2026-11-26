@@ -1010,3 +1010,33 @@ img.tx { image-rendering: auto; }
 .adm-acc { max-height: 420px; overflow-y: auto; display: grid; gap: 6px; }
 .adm-acc-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 10px; }
 @media (max-width: 700px) { .adm-news-top { grid-template-columns: 1fr 1fr; } .adm-news-top .an-title { grid-column: 1 / -1; } }
+
+/* === качество: карточки городов, названия богов === */
+.city { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+.city .pic { flex: none; }
+.mc-name { font-size: 24px !important; }
+.mc-name span { text-shadow: 2px 2px 0 rgba(0,0,0,.6); filter: brightness(1.12) saturate(1.15); }
+.godstrip .mc-name { font-size: 16px !important; }
+img.tx, .mc-item { image-rendering: pixelated; }
+.gcard .mc-name { display: inline-block; justify-self: center; background: rgba(16,0,16,.94); padding: 3px 12px 5px; border: 2px solid #28007f; outline: 2px solid rgba(16,0,16,.94); margin: 2px auto 0; }
+.gcard .mc-name span { filter: brightness(1.2) saturate(1.2); }
+
+/* ===== Чёткая графика (26.11): векторные логотип/иконки и текстовые плашки привилегий ===== */
+img.tx.vec, .brand-logo { image-rendering: auto; }
+.brand-logo { filter: none; }
+.hero-logo.vec { filter: none; }
+/* пиксель-арт текстуры игры остаются пиксельными, но масштабируются без «лесенок» мелких иконок */
+img.tx:not(.vec) { image-rendering: pixelated; }
+.rtag { display: inline-flex; align-items: center; justify-content: center; padding: .28em .75em .22em; border-radius: 10px;
+  background: var(--rc); color: #fff; border: 3px solid var(--ink, #1a1033); box-shadow: 0 3px 0 var(--ink, #1a1033), inset 0 2px 0 rgba(255,255,255,.35);
+  font-family: "Russo One", "Rubik", sans-serif; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; line-height: 1.1;
+  text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 0 1px rgba(0,0,0,.6); white-space: nowrap; vertical-align: middle; }
+.rtag.rk-tagbig { height: auto; font-size: 17px; }
+.rank.rk-rare .rtag.rk-tagbig, .rank.rk-aid .rtag.rk-tagbig { height: auto; font-size: 19px; }
+.rtag.buy-tag { height: auto; font-size: 18px; }
+.rtag.or-tag { height: auto; font-size: 11px; padding: .2em .55em; border-width: 2px; box-shadow: 0 2px 0 var(--ink, #1a1033); }
+
+/* ===== Донат: промокод и тестовый режим ===== */
+.promo-row { display: flex; gap: 8px; } .promo-row input { flex: 1; min-width: 0; }
+.hint.ok { color: #1f9d55; font-weight: 700; } .hint.bad { color: #e0384a; font-weight: 700; }
+.demo-note { margin-top: 12px; }
