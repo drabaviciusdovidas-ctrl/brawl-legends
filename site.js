@@ -263,13 +263,11 @@ function ipCard(s) {
   const on = st.online;
   const pct = on && st.max ? Math.min(100, Math.round((st.players / st.max) * 100)) : 0;
   return `<div class="card ipcard pop">
-    <div class="corner-tag">JAVA ${esc(SITE.version)}</div>
     ${tx("logo_small", "ip-logo", "Brawl Legends")}<div class="lbl">IP сервера</div>
     <button class="ip" onclick="copyIp(event)" data-tip="Нажми, чтобы скопировать">${esc(SITE.ip)}</button>
     <button class="btn blue wide" onclick="copyIp(event)">${ic("copy")}Скопировать IP</button>
     <div class="online"><span class="dot ${on ? "on" : s ? "off" : ""}"></span>${on ? `Онлайн: <b>${st.players ?? 0}</b> / ${st.max ?? "?"}` : s ? "Сервер сейчас выключен" : "Проверяем…"}</div>
     ${on ? `<div class="bar" data-tip="${pct}% мест занято"><i style="width:${pct}%"></i></div>` : `<div class="bar off"><i></i></div>`}
-    <div class="ipmeta"><span>${ic("pin")}Европа</span><span>${ic("bolt")}${on && st.ping_ms ? st.ping_ms + " мс" : "—"}</span><span>${ic("shield")}Paper</span></div>
   </div>`;
 }
 
@@ -401,27 +399,18 @@ const pages = {
       <div class="hero-coins">${["goldcoin", "starcoin", "gravicoin", "stardrop", "goldcoin", "starcoin"].map((n, i) => tx(n, "fc fc" + i)).join("")}</div>
       <div class="wrap hero-in">
         <div>
-          <span class="badge-ver"><span class="live"></span>MINECRAFT JAVA ${esc(SITE.version)}</span>
           <h1 class="hero-h1"><span class="st hero-hi">Добро пожаловать на</span>${tx("logo_big", "hero-logo wobble", "Brawl Legends")}</h1>
-          <p class="lead">Сервер в стиле Brawl Stars: проходи города Бравл Тауна, собирай броню по ступеням, выбирай ветку и дойди до своего бога. А между походами — режимы Brawl, рыбалка, кейсы и подарки каждый день.</p>
+          <p class="lead">Сервер в стиле Brawl Stars: проходи города Бравл Тауна, собирай броню по ступеням, выбирай ветку и дойди до своего бога.</p>
           <div class="hero-btns">
             <a class="btn big shine" href="${SITE.launcher}">${ic("download")}Скачать лаунчер</a>
             <a class="btn big blue" href="#/tree">${ic("tree")}Дерево веток</a>
           </div>
-          <div class="hero-mini"><span>${ic("check")}Свой лаунчер с модами на FPS</span><span>${ic("check")}Вход по аккаунту сайта</span><span>${ic("check")}Бесплатно</span></div>
         </div>
         <div id="ipBox">${ipCard(null)}</div>
       </div>
       <div class="zig"></div>
     </section>
 
-    <section class="statsbar"><div class="wrap statsbar-in">
-      <div>${tx("g_pin", "sb-ic")}<b data-count="${cityCount}">0</b><span>городов</span></div>
-      <div>${tx("g_armor", "sb-ic")}<b data-count="${setCount}">0</b><span>сетов брони</span></div>
-      <div>${tx("titul", "sb-ic")}<b data-count="${godIds.length}">0</b><span>богов</span></div>
-      <div>${tx("g_gear", "sb-ic")}<b data-count="10">0</b><span>ступеней</span></div>
-      <div>${tx("trophy", "sb-ic")}<b data-count="${BL.modes.length}">0</b><span>режимов Brawl</span></div>
-    </div></section>
 
     <div class="ticker"><div class="ticker-in" id="ticker"></div></div>
 
@@ -452,16 +441,6 @@ const pages = {
       <div class="godstrip">${firstGods.map((g, i) => godCard(g, i)).join("")}</div>
     </div></section>
 
-    <section class="section" style="padding-top:0"><div class="wrap two-col">
-      <div>
-        ${sectionHead("Подарки дня", "Команда <kbd>/подарки</kbd> — раз в день, 7 дней по кругу")}
-        <div class="gift-row">${BL.gifts.map((g, i) => giftCard(g, i, true)).join("")}</div>
-      </div>
-      <div>
-        ${sectionHead("Режимы", "")}
-        <div class="mode-mini">${BL.modes.map((m) => `<a href="#/modes" style="--c:${m.color}"><span class="mi">${ic(m.icon)}</span>${esc(m.name)}</a>`).join("")}</div>
-      </div>
-    </div></section>
 
     <section class="section" style="padding-top:0"><div class="wrap">
       ${sectionHead("Новости", "", `<a class="btn sm blue" href="#/news">Все новости ${ic("arrow")}</a>`)}
@@ -836,7 +815,7 @@ const pages = {
         <button class="btn ghost wide" style="margin-top:10px" id="logout">Выйти</button>
       </aside>
       <div class="grid" style="align-content:start">
-        <div class="card notice ok pop">${ic("check")}<div>Твой ник в игре — <b>${esc(me.game_name || me.login)}</b>. Скачай лаунчер, войди этим аккаунтом и жми «Играть». На сервере один раз придумай пароль: <kbd class="cmd">/reg пароль пароль</kbd>.</div></div>
+        <div class="card notice ok pop">${ic("check")}<div>Твой ник в игре — <b>${esc(me.game_name || me.login)}</b>. Скачай лаунчер, войди этим аккаунтом и жми «Играть».</div></div>
         <div class="grid g2">
           <div class="card pop"><h3 class="ch">${ic("bolt")}Сервер</h3><div id="srv" class="muted">Проверяем…</div></div>
           <div class="card pop"><h3 class="ch">${ic("route")}Мой путь</h3>${goal && BL.gods[goal] ? `<div class="mini-goal">${godEmblem(goal, "sm")}<div><b>${esc(BL.gods[goal].name)}</b><div class="muted tiny">${TREE.pathTo(goal).length} ступеней маршрута</div></div><a class="btn sm blue" href="#/tree">Открыть</a></div>` : `<p class="muted" style="margin:0">Цель не выбрана. <a href="#/tree">Выбрать бога</a></p>`}</div>
@@ -1058,7 +1037,7 @@ function renderFaces(img) {
   $("#skFaces").innerHTML = `<img src="${drawFace(img, 56)}" alt="" data-tip="Голова со шлемом"><span><b>${img.width}×${img.height}</b><small>${img.height === 32 ? "старый формат" : "новый формат"} · ${SKIN.model === "slim" ? "Slim" : "Classic"}</small></span>`;
 }
 
-function skinState(t, cls = "") { const e = $("#skState"); if (e) { e.textContent = t; e.className = "sk-state " + cls; } }
+function skinState(t, cls = "") { const e = $("#skState"); if (e) { e.textContent = t; e.className = "sk-state " + cls; e.hidden = !t; } }
 
 async function bindSkin() {
   const card = $("#skinCard"); if (!card) return;
@@ -1067,7 +1046,7 @@ async function bindSkin() {
     const info = await api("/me/skin"); SKIN.saved = info;
     if (info.has) {
       setModelUi(info.model); SKIN.url = API + info.url + "?t=" + info.updated;
-      skinState("Загружен " + new Date(info.updated * 1000).toLocaleDateString("ru-RU"), "ok");
+      skinState("");
       const img = new Image(); img.onload = () => { renderFaces(img); const pf = $("#pfSkin"); if (pf && !me.minecraft) { pf.src = drawFace(img, 120); pf.classList.add("face"); } }; img.src = SKIN.url;
       $("#skDl").hidden = false; $("#skDl").href = API + info.url; $("#skDl").setAttribute("download", me.login + ".png"); $("#skDel").hidden = false;
       showGameCmd(info);
