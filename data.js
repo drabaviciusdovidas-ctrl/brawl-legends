@@ -7,13 +7,14 @@ window.BL = {
     version: "1.20.4",
     launcher: "download/BrawlLegends-Launcher-setup.exe",
     api: "https://brawllegends.dynmap.xyz/hub", // через игровой сервер (обход блокировок); напрямую: https://brawl-legends-hub.onrender.com
-    discord: "", // ссылка на Discord, если появится
+    discord: "https://discord.gg/gWzd7F3qYj", // постоянное приглашение
     // Сколько мест показывать на сайте («Онлайн: 0 / 100»), что бы ни отдавал сервер.
     maxPlayers: 100,
     years: "2024–2027",
     // Соцсети: иконки в шапке и подвале. Пустая ссылка — иконка не показывается.
     socials: {
-      discord: "",
+      discord: "https://discord.gg/gWzd7F3qYj",
+      telegram: "https://t.me/BrawlLegendsOff",
       tiktok: "",
       youtube: "",
     },

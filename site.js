@@ -260,10 +260,11 @@ function renderNav() {
 /* =====================  Соцсети  ===================== */
 const SOCIAL_ICONS = {
   discord: '<path d="M8.5 7.2A13 13 0 0 1 12 6.7c1.2 0 2.4.2 3.5.5l.4-.8a15 15 0 0 1 3.6 1.1C21.3 10.1 22 13 21.8 16a14 14 0 0 1-4.3 2.2l-.9-1.5c.8-.3 1.5-.6 2.1-1-.2-.1-.4-.3-.5-.4a9.7 9.7 0 0 1-8.4 0l-.5.4c.7.4 1.4.7 2.1 1l-.9 1.5A14 14 0 0 1 6.2 16C6 13 6.7 10.1 8.5 7.6"/><circle cx="9.8" cy="12.6" r="1.3"/><circle cx="14.2" cy="12.6" r="1.3"/>',
+  telegram: '<path d="M21 4.5 2.8 11.4c-.8.3-.8 1.4 0 1.7l4.6 1.6 1.8 5.4c.2.7 1.1.9 1.6.4l2.6-2.5 4.6 3.4c.6.4 1.4.1 1.6-.6L22.2 5.7c.2-.8-.5-1.5-1.2-1.2z"/><path d="m7.4 14.7 10.3-7.2-7.9 8.8"/>',
   tiktok: '<path d="M14 4v10.5a3.5 3.5 0 1 1-3-3.46M14 4c.4 2.3 2 3.9 4.5 4.2"/>',
   youtube: '<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4.3-2.5z"/>',
 };
-const SOCIAL_NAMES = { discord: "Discord", tiktok: "TikTok", youtube: "YouTube" };
+const SOCIAL_NAMES = { discord: "Discord", telegram: "Telegram", tiktok: "TikTok", youtube: "YouTube" };
 function socialsHtml() {
   const s = SITE.socials || {};
   return Object.keys(SOCIAL_ICONS).filter((k) => s[k]).map((k) => `<a class="soc soc-${k}" href="${esc(s[k])}" target="_blank" rel="noopener" data-tip="${SOCIAL_NAMES[k]}" aria-label="${SOCIAL_NAMES[k]}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${SOCIAL_ICONS[k]}</svg></a>`).join("");
