@@ -605,8 +605,8 @@ const pages = {
         <section class="gch card" id="g-effects"><div class="gch-h"><span class="gn">4</span>${tx("s_hyper", "gch-tx")}<h2>Эффекты и ульты</h2></div>
           <div class="lvls">${[["I", "1-й город ветки"], ["II", "2-й город"], ["III", "3-й город"], ["IV", "Сет бога + ульта"]].map(([l, t], i) => `<div class="lv" style="--k:${i}"><b>${l}</b><span>${t}</span></div>`).join("")}</div>
           <p>Эффекты работают просто от ношения брони — никаких кланов. Статус ветки показывается в HUD рядом с хотбаром. Эндгейм-эффекты сильнее, у каждой ветки свои, с заметными частицами. PvP честное: никаких призванных мобов и помощников.</p>
-          <div class="keyrow"><span class="keys"><kbd>Shift</kbd>+${kbdHtml("ПКМ")}</span><span>мечом бога — ульта</span></div>
-          <div class="keyrow"><span class="keys">${kbdHtml("ПКМ")}</span><span>Молния Зевса и Сюрикен Цирка — метательные</span></div>
+          <div class="keyrow"><span class="keys"><kbd>Shift</kbd>+${kbdHtml("ПКМ")}</span><span>мечом бога — ульта. Заряжается ударами по игрокам, у каждой своя перезарядка</span></div>
+          <div class="keyrow"><span class="keys">${kbdHtml("ПКМ")}</span><span>бросить оружие бога: Молния Зевса, Громсекира Тора, Трезубец Посейдона, Сюрикен Цирка</span></div>
           <p>Снаряжение <kbd class="cmd">/gear</kbd>: предметы в слотах работают, даже когда их нет в руке. Гиперзаряды и пассивки продаются за старкоины в <kbd class="cmd">/shop</kbd>.</p>
           <div class="keyrow"><span class="keys"><kbd>F</kbd></span><span>гиперзаряд</span></div>
           <div class="keyrow"><span class="keys"><kbd>Shift</kbd>+<kbd>Q</kbd></span><span>гаджет</span></div>
@@ -619,7 +619,7 @@ const pages = {
         </section>
 
         <section class="gch card" id="g-map"><div class="gch-h"><span class="gn">6</span>${tx("g_pin", "gch-tx")}<h2>Карта и GPS</h2></div>
-          <p>Мини-карта — справа сверху, север всегда вверху, крутится только стрелка игрока. Под ней — координаты, название места и GPS-панель. Меню мест «Куда пойдём?» — <kbd class="cmd">/gps</kbd>.</p>
+          <p>Мини-карта — справа сверху, север всегда вверху, крутится только стрелка игрока. Карта мира открывается на <kbd>Shift</kbd>+<kbd>F</kbd> или <kbd class="cmd">/картамира</kbd>: это меню с городами и местами — нажми на нужное, и маршрут проложится сам. Меню мест «Куда пойдём?» с маяком до точки — <kbd class="cmd">/gps</kbd>.</p>
           <p>Быстрый переход: <kbd class="cmd">/warp место</kbd>.</p>${warpsHtml()}
           <div class="keys-grid">${BL.keys.filter((k) => /Карта|карту/.test(k.d)).map((k) => `<div class="keyrow"><span class="keys">${k.k.map(kbdHtml).join("+")}</span><span>${esc(k.d.replace("Карта: ", ""))}</span></div>`).join("")}</div>
         </section>
@@ -631,7 +631,7 @@ const pages = {
         </section>
 
         <section class="gch card" id="g-fish"><div class="gch-h"><span class="gn">8</span>${tx("s_hook", "gch-tx")}<h2>Рыбалка</h2></div>
-          <p>Ловишь ${kbdHtml("ЛКМ")}. Удочки покупаются по очереди — крафта нет, ломаться они не будут.</p>
+          <p>Рыбалка — дуэль «Натяжение лески». Когда клюёт, кликай ${kbdHtml("ЛКМ")}: крючок едет вправо, перестал — сползает влево. Держи поплавок в зоне рыбы, пока шкала улова не заполнится. На «РЫВОК!» перестань кликать, иначе леска лопнет. Удочки Бравлеции покупаются по очереди — крафта нет, ломаться они не будут; чем лучше удочка, тем шире зона и чаще редкий улов.</p>
           ${rodsHtml()}
         </section>
 
@@ -667,10 +667,10 @@ const pages = {
     view.innerHTML = `${pageHero("Мини-игры", "Режимы Brawl", "Режимы Brawl Stars прямо на сервере: заходи через меню режимов и зарабатывай трофеи.", "swords", "#ff4d5e")}
     <section class="section"><div class="wrap">
       <div class="callout warn">${ic("warn")}<span>Вышел посреди матча — бан на режимы на <b>15 минут</b>. Доиграй, даже если проигрываешь.</span></div>
-      <div class="grid g3 modes">${[...BL.modes.filter((m) => !m.soon), ...BL.modes.filter((m) => m.soon)].map((m, i) => `<div class="card mode pop lift" style="--c:${m.color};--d:${i * 50}ms">
+      ${(BL.modeCats || [{ id: "", name: "" }]).map((cat) => { const list = BL.modes.filter((m) => !cat.id || m.cat === cat.id).sort((x, y) => (x.soon ? 1 : 0) - (y.soon ? 1 : 0)); return list.length ? `<div class="mode-cat" style="--c:${cat.color}"><span class="mi">${ic(cat.icon)}</span><div><h2>${esc(cat.name)}</h2><small>${esc(cat.sub)}</small></div><span class="mode-cnt">${list.filter((m) => m.cmd).length} из ${list.length} на сервере</span></div><div class="grid g3 modes">${list.map((m, i) => `<div class="card mode pop lift" style="--c:${m.color};--d:${i * 50}ms">
         <div class="mode-top"><span class="mi">${ic(m.icon)}</span><span class="mode-pl">${ic("user")}${esc(m.players)}</span></div>
         <h3>${esc(m.name)}</h3><div class="en">${esc(m.en)}</div>${m.cmd ? `<button class="mode-cmd" data-copy="/${m.cmd} join" data-tip="Нажми, чтобы скопировать">/${m.cmd} join</button>` : `<span class="mode-soon">скоро на сервере</span>`}<p>${esc(m.text)}</p>
-        <div class="mode-tip">${ic("sparkle")}<span>${esc(m.tip)}</span></div></div>`).join("")}</div>
+        <div class="mode-tip">${ic("sparkle")}<span>${esc(m.tip)}</span></div></div>`).join("")}</div>` : ""; }).join("")}
       <div class="card trophy pop"><span class="tr-ic tx-ic">${tx("trophy")}</span><div><b>Кубки и Путь к славе</b><p class="muted">За победы в режимах начисляются кубки (<kbd class="cmd">/trophy</kbd>), за них — награды в Пути к славе (<kbd class="cmd">/путь-славы</kbd>). Собери друзей в команду — <kbd class="cmd">/team</kbd>. Выйти из очереди — <kbd class="cmd">/режим leave</kbd>.</p></div></div>
     </div></section>`;
     $$(".mode-cmd").forEach((b) => (b.onclick = () => copyText(b.dataset.copy, "Скопировано: " + b.dataset.copy)));
@@ -1443,7 +1443,7 @@ async function route() {
   window.scrollTo(0, 0);
   view.classList.remove("enter"); void view.offsetWidth; view.classList.add("enter");
   await (pages[name] || pages.notfound)();
-  document.title = ({ home: "BrawlLegends — Minecraft-сервер в стиле Brawl Stars", tree: "Дерево веток", gods: "Боги", cities: "Города", guide: "Гайд", modes: "Режимы", ranks: "Привилегии", pay: "Оплата", rewards: "Награды", commands: "Команды", faq: "FAQ", news: "Новости", login: "Вход", register: "Регистрация", cabinet: "Кабинет", admin: "Админка" }[name] || "BrawlLegends") + (name === "home" ? "" : " · BrawlLegends");
+  document.title = ({ home: "BrawlLegends", tree: "Дерево веток", gods: "Боги", cities: "Города", guide: "Гайд", modes: "Режимы", ranks: "Привилегии", pay: "Оплата", rewards: "Награды", commands: "Команды", faq: "FAQ", news: "Новости", login: "Вход", register: "Регистрация", cabinet: "Кабинет", admin: "Админка" }[name] || "BrawlLegends") + (name === "home" ? "" : " · BrawlLegends");
 }
 window.addEventListener("hashchange", route);
 $("#burger").onclick = () => $("#links").classList.toggle("open");

@@ -1093,3 +1093,11 @@ img.tx:not(.vec) { image-rendering: pixelated; }
 .vip-card ul { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; }
 .vip-card li { display: flex; gap: 8px; align-items: center; font-weight: 700; }
 .vip-card li svg.i { color: #2fbf5b; flex: none; }
+
+/* ===== Категории режимов ===== */
+.mode-cat { display: flex; align-items: center; gap: 12px; margin: 30px 0 12px; padding: 10px 14px; background: var(--panel); color: var(--ink); border: 3px solid var(--ink); border-left: 10px solid var(--c); border-radius: 14px; box-shadow: 0 5px 0 var(--ink); }
+.mode-cat .mi { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--c); color: #fff; border: 3px solid var(--ink); flex: none; }
+.mode-cat h2 { font-family: var(--head); font-weight: 400; font-size: 22px; margin: 0; line-height: 1.1; }
+.mode-cat small { color: #5a6390; font-weight: 700; }
+.mode-cat .mode-cnt { margin-left: auto; font-weight: 800; font-size: 13px; background: var(--ink); color: #fff; border-radius: 8px; padding: 4px 9px; white-space: nowrap; }
+@media (max-width: 640px) { .mode-cat { flex-wrap: wrap; } .mode-cat .mode-cnt { margin-left: 0; } }
