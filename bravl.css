@@ -1061,3 +1061,35 @@ img.tx:not(.vec) { image-rendering: pixelated; }
 .nav-social:not([hidden]) { margin-left: auto; }
 .nav-social:not([hidden]) + .nav-status { margin-left: 10px; }
 .gs-ic.gs-wpn { image-rendering: auto; }
+
+/* ===== Путь бравлера — в одну строку на широком экране ===== */
+@media (min-width: 1180px) {
+  .journey { flex-wrap: nowrap; gap: 6px; }
+  .journey .jstep { width: 112px; flex: none; }
+  .journey .jarr { font-size: 20px; flex: none; }
+  .journey .jhubs { flex: none; }
+  .journey .jhubs button { white-space: nowrap; }
+  .journey .jgods { flex: none; }
+}
+
+/* ===== Режимы: команда / «скоро» ===== */
+.mode-cmd { display: inline-block; margin: 6px 0 2px; font: 700 13px "MC", "Pixelify Sans", monospace; background: var(--ink); color: #fff; border: 0; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+.mode-cmd:hover { background: var(--c); }
+.mode-soon { display: inline-block; margin: 6px 0 2px; font: 800 11px var(--body); text-transform: uppercase; letter-spacing: .04em; color: #8a93b8; border: 2px dashed #8a93b8; border-radius: 8px; padding: 3px 8px; }
+.card.mode:has(.mode-soon) { opacity: .72; }
+
+/* ===== Варпы ===== */
+.warp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.warp { display: grid; gap: 2px; text-align: left; background: var(--panel); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ink); padding: 7px 10px; cursor: pointer; transition: transform .15s; }
+.warp:hover { transform: translateY(-3px); }
+.warp b { font-weight: 800; font-size: 14px; }
+.warp code { font: 12px "MC", "Pixelify Sans", monospace; color: #5a6390; }
+
+/* ===== VIP-подписка ===== */
+.vip-card { margin-top: 18px; border-color: #ffb81c; background: linear-gradient(135deg, #fff8e1, #fff); }
+.vip-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.vip-h > b { font-family: var(--head); font-weight: 400; font-size: 22px; color: #c98a00; }
+.vip-price b { font-family: var(--head); font-weight: 400; font-size: 18px; color: var(--ink); }
+.vip-card ul { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; }
+.vip-card li { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+.vip-card li svg.i { color: #2fbf5b; flex: none; }
