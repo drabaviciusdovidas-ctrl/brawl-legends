@@ -289,6 +289,12 @@ button.card { text-align: left; cursor: pointer; font: inherit; width: 100%; }
 .tn-meta svg.i { width: 11px; height: 11px; }
 .tn-img { display: block; flex: none; height: 38px; border-radius: 7px; border: 2px solid var(--ink); background: center/cover; image-rendering: pixelated; margin-bottom: 2px; }
 .tnode.tn-trunk, .tnode.tn-hub { background: #fff; }
+/* Скриншот города фоном узла дерева: светлая подложка, чтобы текст читался */
+.tn-shot { position: absolute; inset: 0; background: center/cover; opacity: .75; pointer-events: none; image-rendering: auto; }
+.tn-shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--panel) 30%, rgba(255,255,255,.35) 100%); }
+.tnode:hover .tn-shot { opacity: .95; }
+.tnode > :not(.tn-shot):not(.lvl) { position: relative; z-index: 1; }
+.tnode .lvl { z-index: 2; }
 .tn-sets { display: grid; gap: 2px; }
 .tn-sets i { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tn-sets i.y { background: #fff1b8; } .tn-sets i.r { background: #ffd0d5; }
@@ -1040,3 +1046,18 @@ img.tx:not(.vec) { image-rendering: pixelated; }
 .promo-row { display: flex; gap: 8px; } .promo-row input { flex: 1; min-width: 0; }
 .hint.ok { color: #1f9d55; font-weight: 700; } .hint.bad { color: #e0384a; font-weight: 700; }
 .demo-note { margin-top: 12px; }
+
+/* Соцсети в шапке и подвале */
+.socials { display: flex; gap: 6px; align-items: center; }
+.socials[hidden] { display: none; }
+.socials .soc { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #fff; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); color: var(--ink); transition: transform .12s; }
+.socials .soc:hover { transform: translateY(-2px); }
+.socials .soc svg.i { width: 18px; height: 18px; }
+.socials .soc-discord { background: #5865f2; color: #fff; }
+.socials .soc-tiktok { background: #111; color: #fff; }
+.socials .soc-youtube { background: #ff2b2b; color: #fff; }
+.foot-brand .socials { margin-top: 12px; }
+@media (max-width: 900px) { .nav-social { display: none; } }
+.nav-social:not([hidden]) { margin-left: auto; }
+.nav-social:not([hidden]) + .nav-status { margin-left: 10px; }
+.gs-ic.gs-wpn { image-rendering: auto; }

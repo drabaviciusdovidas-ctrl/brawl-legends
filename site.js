@@ -1,4 +1,4 @@
-// Сайт Brawl Legends. Контент — в data.js, здесь только логика и разметка.
+// Сайт BrawlLegends. Контент — в data.js, здесь только логика и разметка.
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const view = $("#view");
@@ -257,17 +257,34 @@ function renderNav() {
   }
 }
 
+/* =====================  Соцсети  ===================== */
+const SOCIAL_ICONS = {
+  discord: '<path d="M8.5 7.2A13 13 0 0 1 12 6.7c1.2 0 2.4.2 3.5.5l.4-.8a15 15 0 0 1 3.6 1.1C21.3 10.1 22 13 21.8 16a14 14 0 0 1-4.3 2.2l-.9-1.5c.8-.3 1.5-.6 2.1-1-.2-.1-.4-.3-.5-.4a9.7 9.7 0 0 1-8.4 0l-.5.4c.7.4 1.4.7 2.1 1l-.9 1.5A14 14 0 0 1 6.2 16C6 13 6.7 10.1 8.5 7.6"/><circle cx="9.8" cy="12.6" r="1.3"/><circle cx="14.2" cy="12.6" r="1.3"/>',
+  tiktok: '<path d="M14 4v10.5a3.5 3.5 0 1 1-3-3.46M14 4c.4 2.3 2 3.9 4.5 4.2"/>',
+  youtube: '<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4.3-2.5z"/>',
+};
+const SOCIAL_NAMES = { discord: "Discord", tiktok: "TikTok", youtube: "YouTube" };
+function socialsHtml() {
+  const s = SITE.socials || {};
+  return Object.keys(SOCIAL_ICONS).filter((k) => s[k]).map((k) => `<a class="soc soc-${k}" href="${esc(s[k])}" target="_blank" rel="noopener" data-tip="${SOCIAL_NAMES[k]}" aria-label="${SOCIAL_NAMES[k]}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${SOCIAL_ICONS[k]}</svg></a>`).join("");
+}
+function renderSocials() {
+  const h = socialsHtml();
+  ["#navSocial", "#footSocial"].forEach((sel) => { const el = $(sel); if (el) { el.innerHTML = h; el.hidden = !h; } });
+}
+
 /* =====================  Общие блоки  ===================== */
 function ipCard(s) {
   const st = s?.status || {};
   const on = st.online;
-  const pct = on && st.max ? Math.min(100, Math.round((st.players / st.max) * 100)) : 0;
+  const max = SITE.maxPlayers || st.max || 0;
+  const pct = on && max ? Math.min(100, Math.round(((st.players ?? 0) / max) * 100)) : 0;
   return `<div class="card ipcard pop">
-    ${tx("logo_small", "ip-logo", "Brawl Legends")}<div class="lbl">IP сервера</div>
+    ${tx("logo_small", "ip-logo", "BrawlLegends")}<div class="lbl">IP сервера</div>
     <button class="ip" onclick="copyIp(event)" data-tip="Нажми, чтобы скопировать">${esc(SITE.ip)}</button>
     <button class="btn blue wide" onclick="copyIp(event)">${ic("copy")}Скопировать IP</button>
-    <div class="online"><span class="dot ${on ? "on" : s ? "off" : ""}"></span>${on ? `Онлайн: <b>${st.players ?? 0}</b> / ${st.max ?? "?"}` : s ? "Сервер сейчас выключен" : "Проверяем…"}</div>
-    ${on ? `<div class="bar" data-tip="${pct}% мест занято"><i style="width:${pct}%"></i></div>` : `<div class="bar off"><i></i></div>`}
+    <div class="online"><span class="dot ${on ? "on" : s ? "off" : ""}"></span>${on ? `Онлайн: <b>${st.players ?? 0} / ${max || "?"}</b>` : s ? "Сервер сейчас выключен" : "Проверяем…"}</div>
+    ${on ? `<div class="bar" data-tip="${st.players ?? 0} / ${max || "?"}"><i style="width:${pct}%"></i></div>` : `<div class="bar off"><i></i></div>`}
   </div>`;
 }
 
@@ -285,7 +302,7 @@ const skeleton = (k = 3) => Array.from({ length: k }, () => `<div class="card sk
 function sectionHead(title, sub, action = "") {
   return `<div class="section-h"><div><h2 class="st">${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}</div>${action}</div>`;
 }
-const HERO_TX = { tree: "g_armor", crown: "titul", book: "g_basics", swords: "g_modes", star: "s_shop", gift: "s_stardrop", info: "g_quests", sparkle: "g_mystery", map: "g_pin" };
+const HERO_TX = { tree: "g_pin", crown: "god_thor_chestplate", book: "g_quests", swords: "g_modes", star: "s_shop", gift: "s_stardrop", info: "g_quests", sparkle: "g_mystery", map: "g_pin" };
 function pageHero(kicker, title, text, icon, color = "#ffc93c") {
   const t = HERO_TX[icon];
   return `<section class="phero" style="--pc:${color}"><div class="phero-coins">${tx("goldcoin")}${tx("starcoin")}${tx("gravicoin")}${tx("stardrop")}</div><div class="wrap phero-in">
@@ -334,7 +351,7 @@ function treeHtml() {
     const color = n.color || n.hub?.color || BL.pantheons[n.pan]?.color;
     let inner = "";
     if (n.type === "god") inner = `${godEmblem(id, "xs")}<span class="tn-name">${esc(n.name)}</span><span class="tn-meta">${ic("shield")}${n.prot}</span>`;
-    else if (n.type === "city") inner = `<span class="tn-name">${esc(n.short || n.name)}</span><span class="tn-sets"><i class="y">${setName(n.sets[0])}</i><i class="r">${setName(n.sets[1])}</i></span><span class="lvl">${roman(n.level)}</span>`;
+    else if (n.type === "city") inner = `${n.img ? `<span class="tn-shot" style="background-image:url(media/${n.img}_thumb.jpg)"></span>` : ""}<span class="tn-name">${esc(n.short || n.name)}</span><span class="tn-sets"><i class="y">${setName(n.sets[0])}</i><i class="r">${setName(n.sets[1])}</i></span><span class="lvl">${roman(n.level)}</span>`;
     else inner = `<span class="tn-img" style="background-image:url(media/${n.img}_thumb.jpg)"></span><span class="tn-name">${esc(n.name)}</span><span class="tn-meta">${ic("shield")}${esc(n.prot)} · ${esc(n.stars)}</span>`;
     return `<button class="tnode tn-${n.type} ${n.side || ""}" data-node="${id}" data-hub="${n.hub?.id || (n.type === "hub" ? n.id : "")}" style="left:${x(p.tier)}px;top:${top}px;height:${hh}px;--c:${color}">${inner}</button>`;
   }).join("");
@@ -399,7 +416,7 @@ const pages = {
       <div class="hero-coins">${["goldcoin", "starcoin", "gravicoin", "stardrop", "goldcoin", "starcoin"].map((n, i) => tx(n, "fc fc" + i)).join("")}</div>
       <div class="wrap hero-in">
         <div>
-          <h1 class="hero-h1"><span class="st hero-hi">Добро пожаловать на</span>${tx("logo_big", "hero-logo wobble", "Brawl Legends")}</h1>
+          <h1 class="hero-h1"><span class="st hero-hi">Добро пожаловать на</span>${tx("logo_big", "hero-logo wobble", "BrawlLegends")}</h1>
           <p class="lead">Сервер в стиле Brawl Stars: проходи города Бравл Тауна, собирай броню по ступеням, выбирай ветку и дойди до своего бога.</p>
           <div class="hero-btns">
             <a class="btn big shine" href="${SITE.launcher}">${ic("download")}Скачать лаунчер</a>
@@ -458,7 +475,7 @@ const pages = {
     const news = await newsList();
     const hn = $("#homeNews"); if (hn) hn.innerHTML = news.length ? news.slice(0, 3).map(newsCard).join("") : `<div class="card empty-st">${ic("info")}Новостей пока нет.</div>`;
     const tk = $("#ticker");
-    if (tk) { const items = (news.length ? news : [{ tag: "update", title: "Добро пожаловать на Brawl Legends" }]).map((n) => `<span><i class="tag ${esc(n.tag)}">${esc(tagName[n.tag] || "")}</i>${esc(n.title)}</span>`).join(""); tk.innerHTML = items + items + items; }
+    if (tk) { const items = (news.length ? news : [{ tag: "update", title: "Добро пожаловать на BrawlLegends" }]).map((n) => `<span><i class="tag ${esc(n.tag)}">${esc(tagName[n.tag] || "")}</i>${esc(n.title)}</span>`).join(""); tk.innerHTML = items + items + items; }
     const list = await servers();
     const box = $("#ipBox"); if (box) box.innerHTML = ipCard(list[0] || { status: { online: false } });
   },
@@ -509,8 +526,6 @@ const pages = {
       <div class="tree-tools"><div class="seg" id="panF"><button class="on" data-p="">Все</button>${Object.entries(BL.pantheons).map(([k, p]) => `<button data-p="${k}" style="--c:${p.color}"><i></i>${esc(p.name)}</button>`).join("")}</div>
       <div class="seg" id="sideF"><button class="on" data-s="">Оба пути</button><button data-s="weak" style="--c:#ffc93c"><i></i>Жёлтый</button><button data-s="strong" style="--c:#ff4d5e"><i></i>Красный</button></div></div>
       <div class="godgrid" id="godGrid">${godIds.map((g, i) => godCard(g, i)).join("")}</div>
-      ${sectionHead("Пары богов", "Кто сильнее в каждой ветке")}
-      <div class="pairs">${BL.hubs.flatMap((h) => h.branches.map((b) => `<div class="card pair pop"><div class="pair-h" style="--c:${h.color}">${esc(h.name)} · ${esc(b.name)}</div><div class="pair-b"><button data-node="${b.weak}">${godEmblem(b.weak, "sm")}<span>${esc(BL.gods[b.weak].name)}<small>Защита 35</small></span></button><b class="lt">&lt;</b><button data-node="${b.strong}">${godEmblem(b.strong, "sm")}<span>${esc(BL.gods[b.strong].name)}<small>Защита 40</small></span></button></div></div>`)).join("")}</div>
     </div></section>`;
     const apply = () => {
       const p = $("#panF .on").dataset.p, s = $("#sideF .on").dataset.s;
@@ -660,7 +675,7 @@ const pages = {
     const rows = [];
     all.forEach((r, i) => r.perks.forEach(([c, d]) => rows.push({ c, d, from: i })));
     const cell = (v) => (v ? `<b>${v}</b>` : `<span class="no">—</span>`);
-    view.innerHTML = `${pageHero("Донат", "Привилегии", "Восемь привилегий — как в меню /donate на сервере. Каждая следующая включает всё из предыдущих. Донат-валюта сервера — старкоины.", "star", "#ff5ec7")}
+    view.innerHTML = `${pageHero("Донат", "Привилегии", "Каждая следующая привилегия включает всё из предыдущих.", "star", "#ff5ec7")}
     <section class="section"><div class="wrap">
       <div class="rank-ladder">${all.map((r, i) => `<div class="card rank pop lift rk-${r.id} ${r.top ? "top" : ""}" style="--rc:${r.color};--d:${i * 40}ms">
         <div class="stripe"></div><div class="rk-lv">${i + 1}</div>${r.top ? `<div class="rk-crown">${ic("crown")}</div>` : ""}
@@ -669,7 +684,7 @@ const pages = {
         
         <div class="rk-store"><span data-tip="Строк в рюкзаке /backpack">${ic("case")}${r.backpack}</span>${r.ender ? `<span data-tip="Рядов в эндер-сундуке /ec">${ic("safe")}${r.ender}</span>` : ""}<span data-tip="Новых команд">${ic("bolt")}${r.perks.length}</span></div>
         <ul>${r.perks.map(([c, d]) => `<li><code>${esc(c)}</code><span>${esc(d)}</span></li>`).join("")}${i ? `<li class="inh">+ всё из «${esc(all[i - 1].name)}»</li>` : ""}</ul>
-        <button class="btn wide buy-btn ${r.top ? "red" : ""}" data-buy="${r.id}">${tx("starcoin", "btn-tx")}Купить за ${r.price}₽</button></div>`).join("")}</div>
+        <button class="btn wide buy-btn ${r.top ? "red" : ""}" data-buy="${r.id}">Купить за ${r.price}₽</button></div>`).join("")}</div>
 
 
       <div class="card pay-info pop">${tx("s_shop", "pi-tx")}<div><b>Как купить</b><p class="muted">Нажми «Купить», впиши ник на сервере и выбери способ оплаты — российские карты и СБП, зарубежные карты, PayPal. После оплаты привилегия выдаётся автоматически, даже если ты не в игре.</p></div></div>
@@ -775,7 +790,7 @@ const pages = {
     if (me) return go("#/cabinet");
     view.innerHTML = `<section class="auth"><form class="card auth-card pop" id="f" novalidate>
       <img class="auth-logo" src="logo.png" alt="">
-      <h1>Вход</h1><p class="muted" style="margin:0">Логин или почта и пароль от аккаунта Brawl Legends.</p>
+      <h1>Вход</h1><p class="muted" style="margin:0">Логин или почта и пароль от аккаунта BrawlLegends.</p>
       <div class="field"><label for="login">Логин или почта</label><input id="login" autocomplete="username" required></div>
       <div class="field"><label for="pw">Пароль</label><div class="pw-wrap"><input id="pw" type="password" autocomplete="current-password" required><button type="button" class="eye" data-eye="pw" aria-label="Показать пароль">👁</button></div></div>
       <div class="form-error" id="err" hidden></div>
@@ -843,7 +858,7 @@ const pages = {
     bindSkin();
     api("/me/orders").then((l) => { const b = $("#myOrders"); if (b) b.innerHTML = l.length ? l.map((p) => orderCard(p)).join("") : `<p class="muted" style="margin:0">Покупок пока нет. <a href="#/ranks">Привилегии</a></p>`; }).catch(() => { const b = $("#myOrders"); if (b) b.innerHTML = `<p class="muted" style="margin:0">Покупки появятся здесь.</p>`; });
     const list = await servers(); const s = list[0];
-    $("#srv").innerHTML = s ? `<b>Brawl Legends</b> — ${s.status?.online ? `онлайн ${s.status.players ?? 0} / ${s.status.max ?? "?"}, ${esc(mcStrip(s.status.version || ""))}` : "сейчас выключен"}<br>Адрес: <b>${esc(SITE.ip)}</b>` : "Нет данных";
+    $("#srv").innerHTML = s ? `<b>BrawlLegends</b> — ${s.status?.online ? `онлайн ${s.status.players ?? 0} / ${SITE.maxPlayers || s.status.max || "?"}, ${esc(mcStrip(s.status.version || ""))}` : "сейчас выключен"}<br>Адрес: <b>${esc(SITE.ip)}</b>` : "Нет данных";
   },
 
   async admin() {
@@ -1134,7 +1149,7 @@ function showGameCmd(info) {
 let shopCache = null;
 async function shopInfo() { if (!shopCache) { try { shopCache = await api("/shop"); } catch { shopCache = { products: [], providers: [], external: [], delivery_ready: false, offline: true }; } } return shopCache; }
 
-const PROV_TX = { yookassa: "goldcoin", freekassa: "gravicoin", stripe: "starcoin", paypal: "stardrop", demo: "s_shop" };
+const PROV_TX = { easydonate: "goldcoin", yookassa: "goldcoin", freekassa: "gravicoin", stripe: "starcoin", paypal: "stardrop", demo: "s_shop" };
 async function openBuy(rankId) {
   const r = BL.ranks.find((x) => x.id === rankId); if (!r) return;
   const info = await shopInfo(); const prod = info.products.find((p) => p.id === rankId);
@@ -1152,6 +1167,7 @@ async function openBuy(rankId) {
     <ul class="buy-perks">${r.perks.slice(0, 4).map(([c, dd]) => `<li><code>${esc(c)}</code> ${esc(dd)}</li>`).join("")}${r.perks.length > 4 ? `<li class="muted">и ещё ${r.perks.length - 4}…</li>` : ""}</ul>
     <form id="buyForm" novalidate>
       <div class="field"><label for="buyNick">Ник на сервере</label><input id="buyNick" value="${esc(nick)}" maxlength="16" autocomplete="off" placeholder="например _Dov1s_" required><span class="hint">Привилегия выдаётся на этот ник. Можно купить в подарок другу.</span></div>
+      ${info.providers.some((p) => p.email) ? `<div class="field"><label for="buyEmail">E-mail для чека</label><input id="buyEmail" type="email" value="${esc(load("buyEmail") || "")}" maxlength="128" autocomplete="email" placeholder="you@mail.ru"><span class="hint">Нужен для EasyDonate: туда придёт чек об оплате.</span></div>` : ""}
       ${none ? `<div class="callout warn">${ic("warn")}<span>${info.offline ? "Магазин сейчас недоступен — хаб не отвечает." : "Оплата скоро подключится. Пока купить можно в игре через <b>/donate</b>."}</span></div>` : ""}
       ${ru.length ? `<div class="dl-h">🇷🇺 Россия и СНГ</div><div class="pay-list">${ru.map(provBtn).join("")}</div>` : ""}
       ${intl.length ? `<div class="dl-h">🌍 Другие страны</div><div class="pay-list">${intl.map(provBtn).join("")}</div>` : ""}
@@ -1179,8 +1195,10 @@ async function openBuy(rankId) {
     const n = $("#buyNick").value.trim();
     if (!/^[A-Za-z0-9_]{3,16}$/.test(n)) { err.textContent = "Ник: 3–16 символов — латиница, цифры и _"; err.hidden = false; $("#buyNick").focus(); return; }
     if (!$("#buyAgree").checked) { err.textContent = "Поставь галочку подтверждения"; err.hidden = false; return; }
-    save("buyNick", n); b.classList.add("busy");
-    try { const res = await api("/shop/buy", { method: "POST", body: { product: rankId, nick: n, provider: b.dataset.prov, promo: promo.code } }); save("lastOrder", res.order); location.href = res.url; }
+    const pv = info.providers.find((x) => x.id === b.dataset.prov), em = ($("#buyEmail")?.value || "").trim();
+    if (pv?.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = "Впиши e-mail — на него придёт чек"; err.hidden = false; $("#buyEmail")?.focus(); return; }
+    save("buyNick", n); if (em) save("buyEmail", em); b.classList.add("busy");
+    try { const res = await api("/shop/buy", { method: "POST", body: { product: rankId, nick: n, provider: b.dataset.prov, promo: promo.code, email: em } }); save("lastOrder", res.order); location.href = res.url; }
     catch (e) { err.textContent = e.message; err.hidden = false; b.classList.remove("busy"); }
   }));
 }
@@ -1190,6 +1208,7 @@ const ORDER_STATE = {
   created: ["Ждём оплату", "Если ты уже оплатил — подожди минуту, касса подтверждает платёж.", "clock", "wait"],
   paid: ["Оплачено — выдаём", "Платёж получен. Выдаём привилегию на сервере…", "goldcoin", "paid"],
   delivered: ["Готово!", "Привилегия выдана. Перезайди на сервер, если ты был онлайн.", "trophy", "ok"],
+  external: ["Оплата в EasyDonate", "Привилегию выдаёт EasyDonate сразу после оплаты, обычно за минуту. Если ты был онлайн — перезайди на сервер. Чек придёт на e-mail.", "goldcoin", "paid"],
   canceled: ["Платёж отменён", "Деньги не списаны. Можно попробовать ещё раз.", "g_quests", "bad"],
   demo_paid: ["Тестовый заказ оформлен", "Это проверка: деньги не списаны и привилегия не выдана. Когда подключим кассу, здесь будет настоящая выдача.", "s_shop", "ok"],
 };
@@ -1220,7 +1239,7 @@ pages.pay = async function () {
       }
       if (p.status === "demo_paid") { return; }
       if (p.status === "delivered") { burst(innerWidth / 2, 260); return; }
-      if (p.status === "canceled") return;
+      if (p.status === "canceled" || p.status === "external") return;
     } catch (e) { $("#payBox").innerHTML = `<div class="callout warn">${ic("warn")}<span>${esc(e.message)}</span></div>`; }
     if (++tries < 60) setTimeout(tick, 4000);
   };
@@ -1306,7 +1325,7 @@ function godSetHtml(id) {
   const it = godItems(id);
   if (!it) return `<div class="dl-h">Сет бога</div><div class="god-items">${itemTooltip(godFallbackItem(id), "по данным сайта")}</div>`;
   const parts = GOD_SET_SLOTS.filter(([k]) => it[k]);
-  const slotIcon = (k, ico) => it[k].icon ? tx(it[k].icon, "gs-ic", mmPlain(it[k].dn)) : (k === "sword" ? tx("sword", "gs-ic gs-fb") : `<span class="gs-fb">${ic(ico)}</span>`);
+  const slotIcon = (k, ico) => it[k].icon ? tx(it[k].icon, "gs-ic", mmPlain(it[k].dn)) : (k === "sword" ? tx(`god_${id}_weapon`, "gs-ic gs-wpn", mmPlain(it[k].dn)) : `<span class="gs-fb">${ic(ico)}</span>`);
   return `<div class="dl-h">Сет бога <small class="dl-sub">${parts.length} ${plural(parts.length, "вещь", "вещи", "вещей")} · нажми на слот</small></div>
     <div class="gset">
       <div class="gset-slots">${parts.map(([k, label, ico], i) => `<button class="gs-slot${i === 0 ? " on" : ""}" data-gs="${k}" data-tip="${esc(label)}: ${esc(mmPlain(it[k].dn))}">${slotIcon(k, ico)}</button>`).join("")}</div>
@@ -1413,7 +1432,7 @@ async function route() {
   window.scrollTo(0, 0);
   view.classList.remove("enter"); void view.offsetWidth; view.classList.add("enter");
   await (pages[name] || pages.notfound)();
-  document.title = ({ home: "Brawl Legends — Minecraft-сервер в стиле Brawl Stars", tree: "Дерево веток", gods: "Боги", cities: "Города", guide: "Гайд", modes: "Режимы", ranks: "Привилегии", pay: "Оплата", rewards: "Награды", commands: "Команды", faq: "FAQ", news: "Новости", login: "Вход", register: "Регистрация", cabinet: "Кабинет", admin: "Админка" }[name] || "Brawl Legends") + (name === "home" ? "" : " · Brawl Legends");
+  document.title = ({ home: "BrawlLegends — Minecraft-сервер в стиле Brawl Stars", tree: "Дерево веток", gods: "Боги", cities: "Города", guide: "Гайд", modes: "Режимы", ranks: "Привилегии", pay: "Оплата", rewards: "Награды", commands: "Команды", faq: "FAQ", news: "Новости", login: "Вход", register: "Регистрация", cabinet: "Кабинет", admin: "Админка" }[name] || "BrawlLegends") + (name === "home" ? "" : " · BrawlLegends");
 }
 window.addEventListener("hashchange", route);
 $("#burger").onclick = () => $("#links").classList.toggle("open");
@@ -1451,11 +1470,12 @@ document.addEventListener("keydown", (e) => {
 
 (async function init() {
   $("#footIp").textContent = SITE.ip; $("#footIp").onclick = copyIp;
-  $("#footYear").textContent = new Date().getFullYear();
+  $("#footYear").textContent = SITE.years || "2024–2027";
+  renderSocials();
   if (token) { try { me = await api("/me"); } catch { token = null; save("token", null); } }
   renderNav();
   await route();
-  try { const s = await api("/stats"); $("#footStats").innerHTML = `${ic("user")}Аккаунтов на сайте: <b>${s.accounts}</b>`; } catch {}
+
   const list = await servers(); const st = list[0]?.status;
   $("#navStatus").innerHTML = `<span class="dot ${st?.online ? "on" : "off"}"></span>${st?.online ? `${st.players} онлайн` : "оффлайн"}`;
 })();
