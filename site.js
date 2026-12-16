@@ -885,7 +885,7 @@ const pages = {
     try { D = await api("/admin/overview"); } catch (ex) { $("#adm").innerHTML = `<div class="card empty-st">${ic("warn")}${esc(ex.message)}</div>`; return; }
     const owner = D.my_role === "owner";
     let news = (D.news || []).map((n) => ({ date: n.date || "", tag: n.tag || "update", title: n.title || "", text: n.text || "" }));
-    const date = (t) => new Date(t * 1000).toLocaleDateString("ru-RU");
+    const date = (t) => new Date(t * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
     const staffHtml = (list) => list.map((x) => `<div class="adm-staff-row"><b>${esc(x.nick)}</b>${roleBadge(x.role)}${owner && x.role !== "owner" ? `<button class="btn ghost sm" data-unrole="${esc(x.nick)}">Снять</button>` : ""}</div>`).join("") || `<p class="muted">Пока никого.</p>`;
     const newsHtml = () => news.map((n, i) => `<div class="adm-news" data-i="${i}">
         <div class="adm-news-top"><input class="an-title" placeholder="Заголовок" value="${esc(n.title)}" maxlength="120">
@@ -919,9 +919,20 @@ const pages = {
         </div>
       </div>`;
     const accRows = (q) => D.accounts.filter((a) => !q || [a.login, a.game_name, a.minecraft].some((x) => x && x.toLowerCase().includes(q))).map((a) =>
-      `<div class="adm-acc-row"><div><b>${esc(a.login)}</b> ${roleBadge(a.role)}<div class="muted tiny">игровой ник: ${esc(a.game_name || "—")} · Minecraft: ${esc(a.minecraft || "—")}</div></div><span class="muted tiny">${date(a.created_at)}</span></div>`).join("") || `<p class="muted">Не найдено.</p>`;
+      `<div class="adm-acc-row"><div><b>${esc(a.login)}</b> ${roleBadge(a.role)}<div class="muted tiny">игровой ник: ${esc(a.game_name || "—")} · Minecraft: ${esc(a.minecraft || "—")}</div></div><span class="muted tiny">${date(a.created_at)}${!a.role ? ` <button class="btn ghost sm danger" data-ban="${esc(a.login)}" title="Удалить аккаунт и запретить логин и почту">Бан</button>` : ""}</span></div>`).join("") || `<p class="muted">Не найдено.</p>`;
     $("#accList").innerHTML = accRows("");
     $("#accQ").oninput = (e) => { $("#accList").innerHTML = accRows(e.target.value.trim().toLowerCase()); };
+    $("#accList").onclick = async (e) => {
+      const b = e.target.closest("[data-ban]"); if (!b) return;
+      const login = b.dataset.ban;
+      if (!confirm(`Удалить аккаунт ${login} и навсегда запретить его логин и почту?`)) return;
+      try {
+        await api("/admin/ban", { method: "POST", body: { login } });
+        D.accounts = D.accounts.filter((x) => x.login !== login);
+        $("#accList").innerHTML = accRows($("#accQ").value.trim().toLowerCase());
+        toast(`Аккаунт ${login} удалён и забанен`);
+      } catch (ex) { toast(ex.message, "warn"); }
+    };
     const readNews = () => { $$("#anList .adm-news").forEach((el) => { const n = news[+el.dataset.i]; n.title = el.querySelector(".an-title").value; n.tag = el.querySelector(".an-tag").value; n.date = el.querySelector(".an-date").value; n.text = el.querySelector(".an-text").value; }); };
     const redraw = () => { $("#anList").innerHTML = newsHtml(); };
     $("#anAdd").onclick = () => { readNews(); news.unshift({ date: new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long" }), tag: "update", title: "", text: "" }); redraw(); $("#anList .an-title")?.focus(); };
