@@ -652,10 +652,15 @@ const pages = {
     g.oninput = () => (c.value = Math.max(0, +g.value || 0) * 8);
     c.oninput = () => (g.value = +(Math.max(0, +c.value || 0) / 8).toFixed(2));
     // оглавление: прокрутка и подсветка
-    $$("[data-toc]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); $("#g-" + a.dataset.toc).scrollIntoView({ behavior: "smooth", block: "start" }); history.replaceState(null, "", a.getAttribute("href")); }));
+    $$("[data-toc]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); pages._tocLock = "g-" + a.dataset.toc; pages._spy?.(); $("#g-" + a.dataset.toc).scrollIntoView({ behavior: "smooth", block: "start" }); history.replaceState(null, "", a.getAttribute("href")); }));
     const secs = $$(".gch");
+    // ручная прокрутка снимает «закрепление» пункта, выбранного кликом
+    ["wheel", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, () => { pages._tocLock = null; }, { passive: true }));
     const spy = () => {
-      let cur = secs[0].id; secs.forEach((s) => { if (s.getBoundingClientRect().top < 160) cur = s.id; });
+      const lim = Math.max(240, innerHeight * 0.35), de = document.documentElement;
+      let cur = secs[0].id; secs.forEach((s) => { if (s.getBoundingClientRect().top < lim) cur = s.id; });
+      if (de.scrollTop + de.clientHeight >= de.scrollHeight - 4) cur = secs[secs.length - 1].id;
+      if (pages._tocLock && $("#" + pages._tocLock)) cur = pages._tocLock;
       $$("[data-toc]").forEach((a) => a.classList.toggle("on", "g-" + a.dataset.toc === cur));
       const i = secs.findIndex((s) => s.id === cur); const p = $("#tocProg"); if (p) p.style.height = `${((i + 1) / secs.length) * 100}%`;
     };
@@ -841,8 +846,7 @@ const pages = {
       </aside>
       <div class="grid" style="align-content:start">
         <div class="card notice ok pop">${ic("check")}<div>Твой ник в игре — <b>${esc(me.game_name || me.login)}</b>. Скачай лаунчер, войди этим аккаунтом и жми «Играть».</div></div>
-        <div class="grid g2">
-          <div class="card pop"><h3 class="ch">${ic("bolt")}Сервер</h3><div id="srv" class="muted">Проверяем…</div></div>
+        <div class="grid">
           <div class="card pop"><h3 class="ch">${ic("route")}Мой путь</h3>${goal && BL.gods[goal] ? `<div class="mini-goal">${godEmblem(goal, "sm")}<div><b>${esc(BL.gods[goal].name)}</b><div class="muted tiny">${TREE.pathTo(goal).length} ступеней маршрута</div></div><a class="btn sm blue" href="#/tree">Открыть</a></div>` : `<p class="muted" style="margin:0">Цель не выбрана. <a href="#/tree">Выбрать бога</a></p>`}</div>
         </div>
         ${skinCardHtml()}
@@ -867,8 +871,6 @@ const pages = {
     });
     bindSkin();
     api("/me/orders").then((l) => { const b = $("#myOrders"); if (b) b.innerHTML = l.length ? l.map((p) => orderCard(p)).join("") : `<p class="muted" style="margin:0">Покупок пока нет. <a href="#/ranks">Привилегии</a></p>`; }).catch(() => { const b = $("#myOrders"); if (b) b.innerHTML = `<p class="muted" style="margin:0">Покупки появятся здесь.</p>`; });
-    const list = await servers(); const s = list[0];
-    $("#srv").innerHTML = s ? `<b>BrawlLegends</b> — ${s.status?.online ? `онлайн ${s.status.players ?? 0} / ${SITE.maxPlayers || s.status.max || "?"}, ${esc(mcStrip(s.status.version || ""))}` : "сейчас выключен"}<br>Адрес: <b>${esc(SITE.ip)}</b>` : "Нет данных";
   },
 
   async admin() {
