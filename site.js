@@ -61,9 +61,9 @@ const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidd
 let token = load("token");
 let me = null;
 let serversCache = null;
-const ROLES = { owner: "Создатель", admin: "Админ", moder: "Модератор" };
-const roleBadge = (r, cls = "") => r && ROLES[r] ? `<span class="role-badge r-${r} ${cls}">${r === "owner" ? "♛ " : r === "admin" ? "★ " : "✦ "}${ROLES[r]}</span>` : "";
-const isStaffAdmin = () => me && (me.role === "owner" || me.role === "admin");
+const ROLES = { owner: "Создатель", tadmin: "Тех. админ", admin: "Админ", moder: "Модератор" };
+const roleBadge = (r, cls = "") => r && ROLES[r] ? `<span class="role-badge r-${r} ${cls}">${r === "owner" ? "♛ " : r === "tadmin" ? "⚙ " : r === "admin" ? "★ " : "✦ "}${ROLES[r]}</span>` : "";
+const isStaffAdmin = () => me && (me.role === "owner" || me.role === "tadmin" || me.role === "admin");
 
 function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function save(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
@@ -886,9 +886,12 @@ const pages = {
     let D;
     try { D = await api("/admin/overview"); } catch (ex) { $("#adm").innerHTML = `<div class="card empty-st">${ic("warn")}${esc(ex.message)}</div>`; return; }
     const owner = D.my_role === "owner";
+    const RANK = { owner: 0, tadmin: 1, admin: 2, moder: 3 };
+    const myNicks = [me.login, me.game_name, me.minecraft?.name].filter(Boolean).map((x) => x.toLowerCase());
+    const canEdit = (x) => !myNicks.includes(x.nick.toLowerCase()) && (owner || (RANK[x.role] ?? 9) > (RANK[D.my_role] ?? 9));
     let news = (D.news || []).map((n) => ({ date: n.date || "", tag: n.tag || "update", title: n.title || "", text: n.text || "" }));
     const date = (t) => new Date(t * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-    const staffHtml = (list) => list.map((x) => `<div class="adm-staff-row"><b>${esc(x.nick)}</b>${roleBadge(x.role)}${owner && x.role !== "owner" ? `<button class="btn ghost sm" data-unrole="${esc(x.nick)}">Снять</button>` : ""}</div>`).join("") || `<p class="muted">Пока никого.</p>`;
+    const staffHtml = (list) => list.map((x) => `<div class="adm-staff-row"><b>${esc(x.nick)}</b>${roleBadge(x.role)}${canEdit(x) ? `<button class="btn ghost sm" data-unrole="${esc(x.nick)}">Снять</button>` : ""}</div>`).join("") || `<p class="muted">Пока никого.</p>`;
     const newsHtml = () => news.map((n, i) => `<div class="adm-news" data-i="${i}">
         <div class="adm-news-top"><input class="an-title" placeholder="Заголовок" value="${esc(n.title)}" maxlength="120">
           <select class="an-tag">${[["update", "Обновление"], ["event", "Событие"], ["fix", "Исправление"]].map(([v, t]) => `<option value="${v}"${n.tag === v ? " selected" : ""}>${t}</option>`).join("")}</select>
@@ -911,14 +914,36 @@ const pages = {
         <div class="grid" style="align-content:start">
           <div class="card pop"><h3 class="ch">${ic("shield")}Команда проекта</h3>
             <div id="stList">${staffHtml(D.staff)}</div>
-            ${owner ? `<form class="adm-row" id="stForm"><input id="stNick" placeholder="Ник игрока" maxlength="32"><select id="stRole"><option value="admin">Админ</option><option value="moder">Модератор</option><option value="owner">Создатель</option></select><button class="btn blue sm">Назначить</button></form><div class="form-error" id="stErr" hidden></div>`
-              : `<p class="hint">Роли назначает только Создатель.</p>`}
+            <form class="adm-row" id="stForm"><input id="stNick" placeholder="Ник игрока" maxlength="32"><select id="stRole"><option value="admin">Админ</option><option value="tadmin">Тех. админ</option><option value="moder">Модератор</option><option value="owner">Создатель</option></select><button class="btn blue sm">Назначить</button></form><div class="form-error" id="stErr" hidden></div>
+            ${owner ? "" : `<p class="hint">Роль того, кто не ниже тебя по званию, меняет только Создатель.</p>`}
           </div>
           <div class="card pop"><h3 class="ch">${ic("user")}Аккаунты <small class="muted">${D.accounts.length}</small></h3>
             <input id="accQ" placeholder="Поиск по нику" style="width:100%;margin-bottom:10px">
             <div class="adm-acc" id="accList"></div>
           </div>
         </div>
+      </div>
+      <div class="card pop" style="margin-top:16px"><h3 class="ch">${ic("sparkle")}Промокоды <small class="muted">награды в игре и скидки в магазине</small></h3>
+        <form id="prForm">
+          <div class="adm-row"><input id="prCode" placeholder="КОД" maxlength="24" style="text-transform:uppercase">
+            <select id="prKind"><option value="reward">Награда в игре</option><option value="discount">Скидка в магазине</option></select>
+            <input id="prMax" type="number" min="0" placeholder="Лимит активаций (пусто — без лимита)">
+            <input id="prDays" type="number" min="0" placeholder="Дней действует (пусто — всегда)"></div>
+          <div id="prRewardBox">
+            <input id="prReward" placeholder="Что получит игрок (увидит в чате), например: 1000 монет" maxlength="120" style="width:100%;margin-top:8px">
+            <textarea id="prCmds" rows="3" placeholder="Команды консоли, по одной в строке. {nick} — ник игрока" style="width:100%;margin-top:8px"></textarea>
+            <div class="adm-row" style="flex-wrap:wrap;gap:6px"><span class="muted tiny">Шаблоны:</span>
+              <button type="button" class="btn ghost sm" data-tpl="eco give {nick} 1000">Монеты</button>
+              <button type="button" class="btn ghost sm" data-tpl="points give {nick} 100">Поинты</button>
+              <button type="button" class="btn ghost sm" data-tpl="minecraft:give {nick} diamond 16">Предмет</button>
+              <button type="button" class="btn ghost sm" data-tpl="lp user {nick} parent addtemp vip 7d">Привилегия на 7 дней</button></div>
+          </div>
+          <div id="prDiscBox" hidden><div class="adm-row"><input id="prPct" type="number" min="1" max="90" placeholder="Скидка, %"><input id="prProd" placeholder="Товары: id через запятую (пусто — все)"></div></div>
+          <div class="adm-row"><button class="btn blue">Сохранить промокод</button><button type="button" class="btn ghost" id="prReset">Очистить</button></div>
+          <div class="form-error" id="prErr" hidden></div>
+        </form>
+        <div id="prList" class="adm-acc" style="margin-top:12px">${skeleton(1)}</div>
+        <p class="hint">Награду игрок получает в игре командой <code>/promo КОД</code> (один раз на игрока). Скидку вводят при покупке в магазине сайта.</p>
       </div>`;
     const accRows = (q) => D.accounts.filter((a) => !q || [a.login, a.game_name, a.minecraft].some((x) => x && x.toLowerCase().includes(q))).map((a) =>
       `<div class="adm-acc-row"><div><b>${esc(a.login)}</b> ${roleBadge(a.role)}<div class="muted tiny">игровой ник: ${esc(a.game_name || "—")} · Minecraft: ${esc(a.minecraft || "—")}</div></div><span class="muted tiny">${date(a.created_at)}${!a.role ? ` <button class="btn ghost sm danger" data-ban="${esc(a.login)}" title="Удалить аккаунт и запретить логин и почту">Бан</button>` : ""}</span></div>`).join("") || `<p class="muted">Не найдено.</p>`;
@@ -957,6 +982,56 @@ const pages = {
     };
     $("#stList").addEventListener("click", (e) => { const b = e.target.closest("[data-unrole]"); if (b) setRole(b.dataset.unrole, ""); });
     $("#stForm")?.addEventListener("submit", (e) => { e.preventDefault(); const n = $("#stNick").value.trim(); if (n) { setRole(n, $("#stRole").value); $("#stNick").value = ""; } });
+
+    // ---------- промокоды ----------
+    let promos = [];
+    const prKindUi = () => { const rw = $("#prKind").value === "reward"; $("#prRewardBox").hidden = !rw; $("#prDiscBox").hidden = rw; };
+    $("#prKind").onchange = prKindUi;
+    const prRow = (p) => {
+      const left = p.max_uses > 0 ? `${p.uses} / ${p.max_uses}` : `${p.uses}`;
+      const exp = p.expires_at > 0 ? (p.expires_at * 1000 < Date.now() ? "истёк" : "до " + date(p.expires_at)) : "бессрочно";
+      const what = p.kind === "discount" ? `скидка ${p.percent}%${p.products ? " на " + esc(p.products) : ""}` : esc(p.reward);
+      return `<div class="adm-acc-row"><div><b>${esc(p.code)}</b> <span class="muted tiny">${p.kind === "discount" ? "магазин" : "игра"}</span>${p.active ? "" : ` <span class="muted tiny">(выключен)</span>`}
+        <div class="muted tiny">${what} · активаций: ${left} · ${exp} · создал ${esc(p.created_by)}</div></div>
+        <span><button class="btn ghost sm" data-pr-edit="${esc(p.code)}">Изменить</button> <button class="btn ghost sm" data-pr-toggle="${esc(p.code)}">${p.active ? "Выключить" : "Включить"}</button> <button class="btn ghost sm danger" data-pr-del="${esc(p.code)}">Удалить</button></span></div>`;
+    };
+    const prLoad = async () => {
+      try { promos = await api("/admin/promos"); $("#prList").innerHTML = promos.map(prRow).join("") || `<p class="muted">Промокодов пока нет.</p>`; }
+      catch (ex) { $("#prList").innerHTML = `<p class="muted">${esc(ex.message)}</p>`; }
+    };
+    const prBody = (p, over = {}) => ({ code: p.code, kind: p.kind, percent: p.percent, products: p.products, reward: p.reward, commands: p.commands, max_uses: p.max_uses, days: 0, keep_expiry: true, active: p.active, ...over });
+    const prReset = () => { $("#prForm").reset(); $("#prErr").hidden = true; prKindUi(); };
+    $("#prReset").onclick = prReset;
+    $("#prForm").addEventListener("click", (e) => {
+      const t = e.target.closest("[data-tpl]"); if (!t) return;
+      const ta = $("#prCmds"); ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + t.dataset.tpl; ta.focus();
+    });
+    $("#prForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); const err = $("#prErr"); err.hidden = true;
+      const code = $("#prCode").value.trim().toUpperCase();
+      const exists = promos.some((p) => p.code === code);
+      const daysRaw = $("#prDays").value.trim();
+      const body = { code, kind: $("#prKind").value, percent: +$("#prPct").value || 0, products: $("#prProd").value.trim(), reward: $("#prReward").value.trim(), commands: $("#prCmds").value,
+        max_uses: +$("#prMax").value || 0, days: +daysRaw || 0, keep_expiry: exists && daysRaw === "", active: true };
+      if (exists && !confirm(`Промокод ${code} уже есть. Заменить его настройки?`)) return;
+      try { await api("/admin/promos", { method: "POST", body }); toast(`Промокод ${code} сохранён`); prReset(); prLoad(); }
+      catch (ex) { err.textContent = ex.message; err.hidden = false; }
+    });
+    $("#prList").addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const code = b.dataset.prEdit || b.dataset.prToggle || b.dataset.prDel; const p = promos.find((x) => x.code === code); if (!p) return;
+      try {
+        if (b.dataset.prEdit) {
+          $("#prCode").value = p.code; $("#prKind").value = p.kind; $("#prMax").value = p.max_uses || ""; $("#prDays").value = "";
+          $("#prReward").value = p.reward; $("#prCmds").value = p.commands; $("#prPct").value = p.percent || ""; $("#prProd").value = p.products; prKindUi();
+          $("#prForm").scrollIntoView({ behavior: "smooth", block: "center" }); return;
+        }
+        if (b.dataset.prToggle) { await api("/admin/promos", { method: "POST", body: prBody(p, { active: !p.active }) }); toast(p.active ? `${code} выключен` : `${code} включён`); }
+        if (b.dataset.prDel) { if (!confirm(`Удалить промокод ${code}?`)) return; await api("/admin/promos/" + encodeURIComponent(code), { method: "DELETE" }); toast(`Промокод ${code} удалён`); }
+        prLoad();
+      } catch (ex) { toast(ex.message, "warn"); }
+    });
+    prLoad();
   },
 
   notfound() {
