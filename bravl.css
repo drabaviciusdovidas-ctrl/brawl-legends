@@ -1102,3 +1102,10 @@ img.tx:not(.vec) { image-rendering: pixelated; }
 .mode-cat .mode-cnt { margin-left: auto; font-weight: 800; font-size: 13px; background: var(--ink); color: #fff; border-radius: 8px; padding: 4px 9px; white-space: nowrap; }
 @media (max-width: 640px) { .mode-cat { flex-wrap: wrap; } .mode-cat .mode-cnt { margin-left: 0; } }
 .role-badge.r-tadmin, .chip-role.r-tadmin { background: linear-gradient(180deg, #e3cdff, #b48cff); }
+.role-badge.r-curator, .chip-role.r-curator { background: linear-gradient(180deg, #a5f5d9, #2fc79b); }
+.role-badge.r-stbuilder, .chip-role.r-stbuilder { background: linear-gradient(180deg, #ffc79a, #ff9a4d); }
+.role-badge.r-builder, .chip-role.r-builder { background: linear-gradient(180deg, #ffe3c2, #ffb86b); }
+.role-badge.r-stmoder, .chip-role.r-stmoder { background: linear-gradient(180deg, #9bd6ff, #3aa8f0); }
+.role-badge.r-sthelper, .chip-role.r-sthelper { background: linear-gradient(180deg, #c9f5a0, #7fd94a); }
+.role-badge.r-helper, .chip-role.r-helper { background: linear-gradient(180deg, #e6f9cf, #a6e36e); }
+.lc-field { display: grid; gap: 4px; }

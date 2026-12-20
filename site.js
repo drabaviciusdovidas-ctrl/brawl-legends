@@ -61,9 +61,10 @@ const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidd
 let token = load("token");
 let me = null;
 let serversCache = null;
-const ROLES = { owner: "Создатель", tadmin: "Тех. админ", admin: "Админ", moder: "Модератор" };
-const roleBadge = (r, cls = "") => r && ROLES[r] ? `<span class="role-badge r-${r} ${cls}">${r === "owner" ? "♛ " : r === "tadmin" ? "⚙ " : r === "admin" ? "★ " : "✦ "}${ROLES[r]}</span>` : "";
-const isStaffAdmin = () => me && (me.role === "owner" || me.role === "tadmin" || me.role === "admin");
+const ROLES = { owner: "Создатель", tadmin: "Тех. админ", curator: "Куратор", admin: "Админ", stbuilder: "Ст. билдер", builder: "Билдер", stmoder: "Ст. модератор", moder: "Модератор", sthelper: "Ст. хелпер", helper: "Хелпер" };
+const ROLE_ICON = { owner: "♛", tadmin: "⚙", curator: "◆", admin: "★", stbuilder: "⚒", builder: "⚒", stmoder: "✦", moder: "✦", sthelper: "✚", helper: "✚" };
+const roleBadge = (r, cls = "") => r && ROLES[r] ? `<span class="role-badge r-${r} ${cls}">${ROLE_ICON[r] || "✦"} ${ROLES[r]}</span>` : "";
+const isStaffAdmin = () => me && ["owner", "tadmin", "curator", "admin"].includes(me.role);
 
 function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function save(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
@@ -886,9 +887,9 @@ const pages = {
     let D;
     try { D = await api("/admin/overview"); } catch (ex) { $("#adm").innerHTML = `<div class="card empty-st">${ic("warn")}${esc(ex.message)}</div>`; return; }
     const owner = D.my_role === "owner";
-    const RANK = { owner: 0, tadmin: 1, admin: 2, moder: 3 };
+    const RANK = { owner: 0, tadmin: 1, curator: 2, admin: 3, stbuilder: 4, builder: 5, stmoder: 6, moder: 7, sthelper: 8, helper: 9 };
     const myNicks = [me.login, me.game_name, me.minecraft?.name].filter(Boolean).map((x) => x.toLowerCase());
-    const canEdit = (x) => !myNicks.includes(x.nick.toLowerCase()) && (owner || (RANK[x.role] ?? 9) > (RANK[D.my_role] ?? 9));
+    const canEdit = (x) => !myNicks.includes(x.nick.toLowerCase()) && (owner || (RANK[x.role] ?? 99) > (RANK[D.my_role] ?? 99));
     let news = (D.news || []).map((n) => ({ date: n.date || "", tag: n.tag || "update", title: n.title || "", text: n.text || "" }));
     const date = (t) => new Date(t * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
     const staffHtml = (list) => list.map((x) => `<div class="adm-staff-row"><b>${esc(x.nick)}</b>${roleBadge(x.role)}${canEdit(x) ? `<button class="btn ghost sm" data-unrole="${esc(x.nick)}">Снять</button>` : ""}</div>`).join("") || `<p class="muted">Пока никого.</p>`;
@@ -914,7 +915,7 @@ const pages = {
         <div class="grid" style="align-content:start">
           <div class="card pop"><h3 class="ch">${ic("shield")}Команда проекта</h3>
             <div id="stList">${staffHtml(D.staff)}</div>
-            <form class="adm-row" id="stForm"><input id="stNick" placeholder="Ник игрока" maxlength="32"><select id="stRole"><option value="admin">Админ</option><option value="tadmin">Тех. админ</option><option value="moder">Модератор</option><option value="owner">Создатель</option></select><button class="btn blue sm">Назначить</button></form><div class="form-error" id="stErr" hidden></div>
+            <form class="adm-row" id="stForm"><input id="stNick" placeholder="Ник игрока" maxlength="32"><select id="stRole">${["helper", "sthelper", "moder", "stmoder", "builder", "stbuilder", "admin", "curator", "tadmin", "owner"].map((k) => `<option value="${k}">${ROLES[k]}</option>`).join("")}</select><button class="btn blue sm">Назначить</button></form><div class="form-error" id="stErr" hidden></div>
             ${owner ? "" : `<p class="hint">Роль того, кто не ниже тебя по званию, меняет только Создатель.</p>`}
           </div>
           <div class="card pop"><h3 class="ch">${ic("user")}Аккаунты <small class="muted">${D.accounts.length}</small></h3>
@@ -944,6 +945,9 @@ const pages = {
         </form>
         <div id="prList" class="adm-acc" style="margin-top:12px">${skeleton(1)}</div>
         <p class="hint">Награду игрок получает в игре командой <code>/promo КОД</code> (один раз на игрока). Скидку вводят при покупке в магазине сайта.</p>
+      </div>
+      <div class="card pop" style="margin-top:16px"><h3 class="ch">${ic("bolt")}Лаунчер <small class="muted">тексты, объявление и свои окна — лаунчер подхватит при запуске</small></h3>
+        <div id="lcBox">${skeleton(1)}</div>
       </div>`;
     const accRows = (q) => D.accounts.filter((a) => !q || [a.login, a.game_name, a.minecraft].some((x) => x && x.toLowerCase().includes(q))).map((a) =>
       `<div class="adm-acc-row"><div><b>${esc(a.login)}</b> ${roleBadge(a.role)}<div class="muted tiny">игровой ник: ${esc(a.game_name || "—")} · Minecraft: ${esc(a.minecraft || "—")}</div></div><span class="muted tiny">${date(a.created_at)}${!a.role ? ` <button class="btn ghost sm danger" data-ban="${esc(a.login)}" title="Удалить аккаунт и запретить логин и почту">Бан</button>` : ""}</span></div>`).join("") || `<p class="muted">Не найдено.</p>`;
@@ -1032,6 +1036,64 @@ const pages = {
       } catch (ex) { toast(ex.message, "warn"); }
     });
     prLoad();
+
+    // ---------- редактор лаунчера ----------
+    const LC_TEXTS = [
+      ["appTitle", "Название в заголовке окна", "BrawlLegends", 60],
+      ["lead", "Описание под логотипом на главной", "", 400],
+      ["playBtn", "Текст кнопки «Играть»", "Играть", 30],
+      ["overviewTitle", "Заголовок блока «О сервере»", "О сервере", 60],
+      ["about", "Текст «О сервере»", "", 1500],
+      ["newsTitle", "Заголовок новостей", "Новости и обновления", 60],
+      ["newsSub", "Подпись под заголовком новостей", "Последние изменения на сервере", 120],
+      ["loginTitle", "Заголовок окна входа", "Вход в аккаунт", 60],
+      ["loginSub", "Подпись в окне входа", "Логин или почта и пароль от аккаунта BrawlLegends", 200],
+      ["footer", "Текст внизу (подвал)", "", 200],
+    ];
+    let LC = { texts: {}, announcement: { on: false, text: "", url: "" }, pages: [] };
+    const lcPage = (p, i) => `<div class="adm-news lc-page" data-i="${i}">
+        <div class="adm-news-top"><input class="lp-icon" placeholder="🙂" value="${esc(p.icon || "")}" maxlength="8" style="max-width:64px;text-align:center"><input class="lp-title" placeholder="Название окна (кнопка слева)" value="${esc(p.title || "")}" maxlength="40">
+          <label class="muted tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="lp-on" ${p.on !== false ? "checked" : ""}>показывать</label></div>
+        <textarea class="lp-body" rows="5" placeholder="Текст окна. Пустая строка — новый абзац, «- » в начале — пункт списка, **жирный**." maxlength="20000">${esc(p.body || "")}</textarea>
+        <input class="lp-url" placeholder="Кнопка-ссылка внизу окна (https://…), необязательно" value="${esc(p.url || "")}" maxlength="300" style="width:100%;margin-top:6px">
+        <div class="adm-news-act"><button class="btn ghost sm" data-lup="${i}" ${i === 0 ? "disabled" : ""}>↑</button><button class="btn ghost sm" data-ldown="${i}" ${i === LC.pages.length - 1 ? "disabled" : ""}>↓</button><button class="btn ghost sm danger" data-ldel="${i}">Удалить</button></div>
+      </div>`;
+    const lcRead = () => {
+      const texts = {}; $$("#lcBox [data-lt]").forEach((el) => { if (el.value.trim()) texts[el.dataset.lt] = el.value.trim(); });
+      const pages = $$("#lcPages .lc-page").map((el) => ({ id: LC.pages[+el.dataset.i]?.id || "", icon: el.querySelector(".lp-icon").value.trim(), title: el.querySelector(".lp-title").value.trim(), body: el.querySelector(".lp-body").value, url: el.querySelector(".lp-url").value.trim(), on: el.querySelector(".lp-on").checked }));
+      return { texts, announcement: { on: $("#lcAnOn").checked, text: $("#lcAnText").value.trim(), url: $("#lcAnUrl").value.trim() }, pages };
+    };
+    const lcRender = () => {
+      $("#lcBox").innerHTML = `
+        <h4 style="margin:4px 0 8px">Тексты <small class="muted">пусто — как по умолчанию</small></h4>
+        <div class="grid g2" style="gap:10px">${LC_TEXTS.map(([k, label, def, max]) => `<label class="lc-field"><span class="muted tiny">${esc(label)}</span>${max > 200
+          ? `<textarea data-lt="${k}" rows="3" maxlength="${max}" placeholder="${esc(def || "по умолчанию")}" style="width:100%">${esc(LC.texts[k] || "")}</textarea>`
+          : `<input data-lt="${k}" maxlength="${max}" placeholder="${esc(def || "по умолчанию")}" value="${esc(LC.texts[k] || "")}" style="width:100%">`}</label>`).join("")}</div>
+        <h4 style="margin:16px 0 8px">Объявление на главной</h4>
+        <div class="adm-row"><label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lcAnOn" ${LC.announcement?.on ? "checked" : ""}>показывать</label>
+          <input id="lcAnText" placeholder="Текст объявления (например: Сегодня в 18:00 ивент в Бравлеции!)" maxlength="300" value="${esc(LC.announcement?.text || "")}" style="flex:1">
+          <input id="lcAnUrl" placeholder="Ссылка (необязательно)" maxlength="300" value="${esc(LC.announcement?.url || "")}"></div>
+        <h4 style="margin:16px 0 8px">Свои окна <small class="muted">кнопки в левой панели лаунчера (правила, гайд, ивенты…)</small></h4>
+        <div id="lcPages">${LC.pages.map(lcPage).join("") || `<p class="muted">Окон пока нет.</p>`}</div>
+        <div class="adm-row"><button class="btn ghost" id="lcAdd">${ic("sparkle")}Добавить окно</button><button class="btn blue" id="lcSave">Сохранить лаунчер</button></div>
+        <div class="form-error" id="lcErr" hidden></div>
+        ${LC.updated_by ? `<p class="hint">Последнее изменение: ${esc(LC.updated_by)}${LC.updated_at ? ", " + date(LC.updated_at) : ""}</p>` : ""}`;
+    };
+    $("#lcBox").addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.id === "lcAdd") { LC = { ...LC, ...lcRead() }; if (LC.pages.length >= 12) return toast("Максимум 12 окон", "warn"); LC.pages.push({ id: "p" + Date.now().toString(36), icon: "📜", title: "", body: "", url: "", on: true }); lcRender(); return; }
+      const mv = (i, d) => { LC = { ...LC, ...lcRead() }; const j = i + d; if (j < 0 || j >= LC.pages.length) return; [LC.pages[i], LC.pages[j]] = [LC.pages[j], LC.pages[i]]; lcRender(); };
+      if (b.dataset.lup) return mv(+b.dataset.lup, -1);
+      if (b.dataset.ldown) return mv(+b.dataset.ldown, 1);
+      if (b.dataset.ldel) { LC = { ...LC, ...lcRead() }; LC.pages.splice(+b.dataset.ldel, 1); lcRender(); return; }
+      if (b.id === "lcSave") {
+        const err = $("#lcErr"); err.hidden = true;
+        try { LC = await api("/admin/launcher", { method: "PUT", body: lcRead() }); lcRender(); toast("Лаунчер сохранён — игроки увидят при следующем запуске"); }
+        catch (ex) { err.textContent = ex.message; err.hidden = false; }
+      }
+    });
+    try { const c = await api("/launcher/content"); LC = { texts: c.texts || {}, announcement: c.announcement || { on: false, text: "", url: "" }, pages: c.pages || [], updated_by: c.updated_by, updated_at: c.updated_at }; } catch {}
+    lcRender();
   },
 
   notfound() {
