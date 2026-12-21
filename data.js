@@ -174,7 +174,7 @@ window.BL = {
       ["/lightning", "ударить молнией"], ["/kittycannon", "стрельнуть кошкой"] ] },
     { id: "chromatic", name: "Хроматический", price: 999, color: "linear-gradient(90deg,#8c02bc,#c14359,#ddb06a)", backpack: 6, ender: 4, perks: [
       ["/kit chromatic", "кит Хроматического"], ["/nick", "изменить ник"], ["/tphere", "телепортировать игрока к себе"],
-      ["/beezooka", "кинуть взрывную пчелу"] ] },
+      ["/beezooka", "кинуть взрывную пчелу"], ["/back", "вернуться на место смерти"] ] },
     { id: "ulegendary", name: "Ультра легендарный", price: 1499, color: "linear-gradient(90deg,#d40000,#fff9a5,#7cf575,#4b50ff,#f100ff)", backpack: 6, ender: 5, perks: [
       ["/kit ultralegenda", "кит Ультра легендарного"], ["/kit bonus", "бонусный кит"], ["/speed walk", "ускорить бег (до 2)"],
       ["/tpohere", "телепортировать к себе игрока с отключённым тп"], ["/backpack open <ник>", "посмотреть рюкзак игрока"],
