@@ -700,9 +700,14 @@ const pages = {
 
 
       <div class="card vip-card pop"><div class="vip-h"><b>VIP-подписка</b><span class="vip-price"><b>${BL.vip.week}₽</b> неделя · <b>${BL.vip.month}₽</b> месяц</span></div><ul>${BL.vip.perks.map((t) => `<li>${ic("check")}${esc(t)}</li>`).join("")}</ul><p class="muted tiny">Подписка не заменяет привилегию — её можно взять вместе с любой. В игре: <kbd class="cmd">/vip</kbd>. Повторная покупка продлевает срок.</p><div class="vip-buy" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn buy-btn" data-buy="vip7">7 дней за ${BL.vip.week}₽</button><button class="btn buy-btn" data-buy="vip30">30 дней за ${BL.vip.month}₽</button></div></div>
-      <div class="card pay-info pop">${tx("s_shop", "pi-tx")}<div><b>Как купить</b><p class="muted">Нажми «Купить», впиши ник на сервере и выбери способ оплаты — российские карты и СБП, зарубежные карты, PayPal. После оплаты привилегия выдаётся автоматически, даже если ты не в игре.</p></div></div>
-      <p class="muted tiny" style="margin-top:12px">Список взят из меню <b>/donate</b> и прав групп на сервере. Если что-то не совпадает с игрой — верно то, что в игре.</p>
+      <div class="card vip-card coin-card pop"><div class="vip-h"><b>${tx("starcoin", "cc-tx")}Старкоины</b><span class="vip-price"><b>1₽</b> = <b>2</b> старкоина</span></div>
+        <p class="muted tiny">Донат-валюта для магазина <kbd class="cmd">/shop</kbd>: стардроп, пассивки, гиперзаряды. Впиши сумму или выбери готовую.</p>
+        <div class="cc-packs">${[50, 100, 250, 500, 1000].map((v) => `<button type="button" class="cc-pack ${v === 100 ? "on" : ""}" data-coins="${v}"><b>${tx("starcoin", "cc-mini")}${v * 2}</b><small>${v}₽</small></button>`).join("")}</div>
+        <div class="cc-row"><label class="cc-f"><span>Рубли</span><input id="ccRub" type="number" inputmode="numeric" min="50" max="10000" step="1" value="100"></label><span class="cc-eq">=</span><label class="cc-f"><span>Старкоины</span><input id="ccCoins" type="number" inputmode="numeric" min="100" max="20000" step="2" value="200"></label><button class="btn buy-btn" id="ccBuy">Купить за 100₽</button></div>
+        <p class="hint" id="ccHint">От 50₽ до 10000₽ за одну покупку.</p></div>
+      <div class="card pay-info pop">${tx("s_shop", "pi-tx")}<div><b>Как купить</b><p class="muted">Нажми «Купить», впиши ник на сервере и выбери способ оплаты — российские карты и СБП, зарубежные карты, PayPal. После оплаты всё выдаётся автоматически, даже если ты не в игре.</p></div></div>
     </div></section>`;
+    coinBox();
   },
 
   rewards() {
@@ -1311,9 +1316,13 @@ async function shopInfo() { if (!shopCache) { try { shopCache = await api("/shop
 
 const PROV_TX = { easydonate: "goldcoin", yookassa: "goldcoin", freekassa: "gravicoin", stripe: "starcoin", paypal: "stardrop", demo: "s_shop" };
 const vipItem = (id) => { const o = { vip7: ["VIP на 7 дней", BL.vip.week], vip30: ["VIP на 30 дней", BL.vip.month] }[id]; return o ? { id, name: o[0], price: o[1], color: "#ffc93c", vip: true, perks: BL.vip.perks.map((t) => ["VIP", t]) } : null; };
+// Старкоины: 1 рубль = 2 старкоина. Точные числа приходят с хаба, цену заказа тоже считает он.
+const COINS = { per_rub: 2, eur_per_rub: 0.011, min_rub: 50, max_rub: 10000 };
+const coinsWord = (n) => `${n} ${plural(n, "старкоин", "старкоина", "старкоинов")}`;
+const coinItem = (id) => { const n = +(/^starcoins-(\d+)$/.exec(id) || [])[1]; return n ? { id: "starcoins", name: coinsWord(n), price: n / COINS.per_rub, color: "#4cd964", coins: n, perks: [["/shop", "стардроп, пассивки, гиперзаряды и другое"]] } : null; };
 async function openBuy(rankId) {
-  const r = BL.ranks.find((x) => x.id === rankId) || vipItem(rankId); if (!r) return;
-  const info = await shopInfo(); const prod = info.products.find((p) => p.id === rankId);
+  const r = BL.ranks.find((x) => x.id === rankId) || vipItem(rankId) || coinItem(rankId); if (!r) return;
+  const info = await shopInfo(); const prod = r.coins ? { price_rub: r.price, price_eur: Math.round(r.price * (info.starcoins || COINS).eur_per_rub * 100) / 100 } : info.products.find((p) => p.id === rankId);
   const nick = (me && (me.game_name || me.minecraft?.name)) || load("buyNick") || "";
   const ru = info.providers.filter((p) => p.region === "ru"), intl = info.providers.filter((p) => p.region === "intl"), test = info.providers.filter((p) => p.region === "test");
   let promo = { code: "", percent: 0 };
@@ -1327,16 +1336,16 @@ async function openBuy(rankId) {
     <div class="buy-head rk-${r.id}" style="--rc:${r.color}">${rtag(r, "buy-tag")}<div class="buy-price"><b>${prod?.price_rub ?? r.price}</b> ₽${prod?.price_eur ? `<small>или ${prod.price_eur.toFixed(2)} €</small>` : ""}</div></div>
     <ul class="buy-perks">${r.perks.slice(0, r.vip ? 6 : 4).map(([c, dd]) => `<li><code>${esc(c)}</code> ${esc(dd)}</li>`).join("")}${!r.vip && r.perks.length > 4 ? `<li class="muted">и ещё ${r.perks.length - 4}…</li>` : ""}</ul>
     <form id="buyForm" novalidate>
-      <div class="field"><label for="buyNick">Ник на сервере</label><input id="buyNick" value="${esc(nick)}" maxlength="16" autocomplete="off" placeholder="например _Dov1s_" required><span class="hint">Привилегия выдаётся на этот ник. Можно купить в подарок другу.</span></div>
+      <div class="field"><label for="buyNick">Ник на сервере</label><input id="buyNick" value="${esc(nick)}" maxlength="16" autocomplete="off" placeholder="например _Dov1s_" required><span class="hint">${r.coins ? "Старкоины придут" : "Привилегия выдаётся"} на этот ник. Можно купить в подарок другу.</span></div>
       ${info.providers.some((p) => p.email) ? `<div class="field"><label for="buyEmail">E-mail для чека</label><input id="buyEmail" type="email" value="${esc(load("buyEmail") || "")}" maxlength="128" autocomplete="email" placeholder="you@mail.ru"><span class="hint">Нужен для EasyDonate: туда придёт чек об оплате.</span></div>` : ""}
       ${none ? `<div class="callout warn">${ic("warn")}<span>${info.offline ? "Магазин сейчас недоступен — хаб не отвечает." : "Оплата скоро подключится. Пока купить можно в игре через <b>/donate</b>."}</span></div>` : ""}
       ${ru.length ? `<div class="dl-h">🇷🇺 Россия и СНГ</div><div class="pay-list">${ru.map(provBtn).join("")}</div>` : ""}
       ${intl.length ? `<div class="dl-h">🌍 Другие страны</div><div class="pay-list">${intl.map(provBtn).join("")}</div>` : ""}
       ${ext ? `<div class="dl-h">Донат-магазины</div><div class="pay-list">${ext}</div>` : ""}
-      ${test.length ? `<div class="callout warn demo-note">${ic("warn")}<span><b>Тестовый режим.</b> Реальная оплата ещё не подключена: деньги не списываются, привилегия не выдаётся. Можно проверить, как работает оформление.</span></div><div class="dl-h">🧪 Тест</div><div class="pay-list">${test.map(provBtn).join("")}</div>` : ""}
+      ${test.length ? `<div class="callout warn demo-note">${ic("warn")}<span><b>Тестовый режим.</b> Реальная оплата ещё не подключена: деньги не списываются, ${r.coins ? "старкоины не начисляются" : "привилегия не выдаётся"}. Можно проверить, как работает оформление.</span></div><div class="dl-h">🧪 Тест</div><div class="pay-list">${test.map(provBtn).join("")}</div>` : ""}
       ${info.promo_enabled ? `<div class="field promo-f"><label for="buyPromo">Промокод</label><div class="promo-row"><input id="buyPromo" maxlength="32" autocomplete="off" placeholder="если есть"><button type="button" class="btn ghost" id="promoBtn">Применить</button></div><span class="hint" id="promoHint"></span></div>` : ""}
       <div class="form-error" id="buyErr" hidden></div>
-      <label class="check"><input type="checkbox" id="buyAgree"><span class="cb"></span><span>Я понимаю, что покупаю игровую привилегию для ника выше и что выдача автоматическая.</span></label>
+      <label class="check"><input type="checkbox" id="buyAgree"><span class="cb"></span><span>Я понимаю, что покупаю ${r.coins ? "игровую валюту" : "игровую привилегию"} для ника выше и что выдача автоматическая.</span></label>
     </form>
     ${info.delivery_ready === false && !none ? `<p class="hint" style="margin-top:12px">Выдача после оплаты — в течение нескольких минут.</p>` : ""}`;
   document.body.classList.add("drawer-open"); d.scrollTop = 0;
@@ -1363,6 +1372,22 @@ async function openBuy(rankId) {
     catch (e) { err.textContent = e.message; err.hidden = false; b.classList.remove("busy"); }
   }));
 }
+function coinBox() {
+  const rub = $("#ccRub"), coins = $("#ccCoins"), buy = $("#ccBuy"), hint = $("#ccHint"); if (!rub) return;
+  const sync = (v, from) => {
+    const ok = Number.isInteger(v) && v >= COINS.min_rub && v <= COINS.max_rub;
+    if (from !== rub) rub.value = v || "";
+    if (from !== coins) coins.value = v ? v * COINS.per_rub : "";
+    buy.disabled = !ok; buy.textContent = ok ? `Купить за ${v}₽` : "Купить";
+    hint.className = ok ? "hint" : "hint bad";
+    $$("[data-coins]").forEach((b) => b.classList.toggle("on", +b.dataset.coins === v));
+  };
+  rub.oninput = () => sync(Math.floor(+rub.value), rub);
+  coins.oninput = () => sync(Math.ceil(+coins.value / COINS.per_rub), coins);
+  rub.onchange = coins.onchange = () => sync(+rub.value);
+  $$("[data-coins]").forEach((b) => (b.onclick = () => sync(+b.dataset.coins)));
+  buy.onclick = () => openBuy(`starcoins-${+rub.value * COINS.per_rub}`);
+}
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-buy]"); if (b) openBuy(b.dataset.buy); });
 
 const ORDER_STATE = {
@@ -1374,8 +1399,9 @@ const ORDER_STATE = {
   demo_paid: ["Тестовый заказ оформлен", "Это проверка: деньги не списаны и привилегия не выдана. Когда подключим кассу, здесь будет настоящая выдача.", "s_shop", "ok"],
 };
 function orderCard(p, big = false) {
-  const st = ORDER_STATE[p.status] || ORDER_STATE.created; const r = BL.ranks.find((x) => x.id === p.product) || vipItem(p.product);
-  return `<div class="order ${st[3]} ${big ? "big" : ""}">${tx(st[2], "or-tx")}<div class="or-main"><b>${esc(st[0])}</b>${big ? `<p>${esc(st[1])}</p>` : ""}
+  const st = ORDER_STATE[p.status] || ORDER_STATE.created; const r = BL.ranks.find((x) => x.id === p.product) || vipItem(p.product) || coinItem(p.product);
+  const say = (t) => (r?.coins ? t.replace("Привилегия выдана. Перезайди на сервер, если ты был онлайн.", "Старкоины начислены. Потратить их можно в /shop.").replace("Выдаём привилегию на сервере…", "Начисляем старкоины…").replace("привилегия не выдана", "старкоины не начислены") : t);
+  return `<div class="order ${st[3]} ${big ? "big" : ""}">${tx(st[2], "or-tx")}<div class="or-main"><b>${esc(st[0])}</b>${big ? `<p>${esc(say(st[1]))}</p>` : ""}
     <div class="or-meta">${r ? rtag(r, "or-tag") : esc(p.product)}<span>для <b>${esc(p.nick)}</b></span><span>${esc(p.amount)} ${p.currency === "RUB" ? "₽" : "€"}</span><span class="muted">${new Date(p.created_at * 1000).toLocaleString("ru-RU")}</span></div>
     ${p.error ? `<div class="or-err">${esc(p.error)}</div>` : ""}<div class="or-id">Заказ ${esc(p.id)}</div></div></div>`;
 }
