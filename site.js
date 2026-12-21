@@ -621,12 +621,12 @@ const pages = {
 
         <section class="gch card" id="g-map"><div class="gch-h"><span class="gn">6</span>${tx("g_pin", "gch-tx")}<h2>Карта и GPS</h2></div>
           <p>Мини-карта — справа сверху, север всегда вверху, крутится только стрелка игрока. Карта мира открывается на <kbd>Shift</kbd>+<kbd>F</kbd> или <kbd class="cmd">/картамира</kbd>: это меню с городами и местами — нажми на нужное, и маршрут проложится сам. Меню мест «Куда пойдём?» с маяком до точки — <kbd class="cmd">/gps</kbd>.</p>
-          <p>Быстрый переход: <kbd class="cmd">/warp место</kbd>.</p>${warpsHtml()}
+          <p>Дорога до города или места: <kbd class="cmd">/gps</kbd> — выбери, куда идёшь, и стрелка покажет путь.</p>${warpsHtml()}
           <div class="keys-grid">${BL.keys.filter((k) => /Карта|карту/.test(k.d)).map((k) => `<div class="keyrow"><span class="keys">${k.k.map(kbdHtml).join("+")}</span><span>${esc(k.d.replace("Карта: ", ""))}</span></div>`).join("")}</div>
         </section>
 
         <section class="gch card" id="g-modes"><div class="gch-h"><span class="gn">7</span>${tx("g_modes", "gch-tx")}<h2>Режимы Brawl</h2></div>
-          <p>${BL.modes.filter((m) => m.cmd).length} режимов прямо на сервере: заходи через <kbd class="cmd">/game</kbd>, собирай кубки — за них награды в Пути к славе (<kbd class="cmd">/путь-славы</kbd>). Мини-игры — <kbd class="cmd">/warp games</kbd>.</p>
+          <p>${BL.modes.filter((m) => m.cmd).length} режимов прямо на сервере: заходи через <kbd class="cmd">/game</kbd>, собирай кубки — за них награды в Пути к славе (<kbd class="cmd">/путь-славы</kbd>). Место «Мини-игры» есть в <kbd class="cmd">/gps</kbd>.</p>
           <div class="mode-mini">${BL.modes.map((m) => `<a href="#/modes" style="--c:${m.color}"><span class="mi">${ic(m.icon)}</span>${esc(m.name)}</a>`).join("")}</div>
           <div class="callout warn">${ic("warn")}<span>Вышел посреди матча — бан на режимы на <b>15 минут</b>.</span></div>
         </section>
@@ -714,7 +714,7 @@ const pages = {
         <div class="gift-rules"><span>${ic("check")}Один подарок в календарный день</span><span>${ic("check")}Пропуск не сжигает серию</span><span>${ic("check")}После 7-го дня — по кругу</span></div></div>
       ${sectionHead("Кейсы", "")}
       <div class="grid g3">
-        <div class="card case pop lift" style="--c:#2f8bff"><span class="case-ic tx-ic">${tx("g_mystery")}</span><h3>Ежедневный кейс</h3><p class="muted">Ключ — в подарке 3-го дня («Большой ящик») и в <kbd class="cmd">/freekeys</kbd> раз в 12 часов. Открывать — <kbd class="cmd">/warp case</kbd>.</p></div>
+        <div class="card case pop lift" style="--c:#2f8bff"><span class="case-ic tx-ic">${tx("g_mystery")}</span><h3>Ежедневный кейс</h3><p class="muted">Ключ — в подарке 3-го дня («Большой ящик») и в <kbd class="cmd">/freekeys</kbd> раз в 12 часов. Открывать — <kbd class="cmd">/gps</kbd> → «Кейсы».</p></div>
         <div class="card case pop lift" style="--c:#ffc93c"><span class="case-ic tx-ic">${tx("titul")}</span><h3>Кейс с титулами</h3><p class="muted">Ключ — в подарке 7-го дня («Мегаящик»). Титулы показываются рядом с ником.</p></div>
         <div class="card case pop lift" style="--c:#ff5ec7"><span class="case-ic tx-ic">${tx("trophy")}</span><h3>BrawlPass</h3><p class="muted">Задания дня и недели, награды по уровням сезона — <kbd class="cmd">/bp</kbd>.</p></div>
         <div class="card case pop lift" style="--c:#4cd964"><span class="case-ic tx-ic">${tx("titul")}</span><h3>Бравлер дня</h3><p class="muted">Очки за победы в автоивентах и голы в Броулболе. В 00:00 (МСК) трое лучших получают награду: 1000 монет + 30 старкоинов, 600 + 20, 300 + 10. Топ — <kbd class="cmd">/bday</kbd>.</p></div>
@@ -734,7 +734,7 @@ const pages = {
         <div class="seg" id="cc">${Object.entries(cats).map(([k, v], i) => `<button class="${i ? "" : "on"}" data-c="${k}">${v}</button>`).join("")}</div></div>
       <div class="cmd-list" id="cl">${[...BL.commands, ...BL.ranks.flatMap((r) => r.perks.map(([c, d]) => ({ c, d, cat: "rank", rank: r.name })))].map((c) => `<button class="card cmdrow" data-cat="${c.cat}" data-copy="${esc(c.c.includes("<") ? c.c.split(" ")[0] : c.c)}"><code>${esc(c.c)}</code><span>${esc(c.d)}${c.alt ? `<small>также: ${esc(c.alt)}</small>` : ""}</span>${c.rank ? `<span class="rk-mini" style="--rc:${BL.ranks.find((r) => r.name === c.rank).color};background:${BL.ranks.find((r) => r.name === c.rank).color}">${esc(c.rank)}+</span>` : "<span></span>"}<span class="cp">${ic("copy")}</span></button>`).join("")}
         <div class="card empty-st" id="cEmpty" hidden>${ic("search")}Ничего не нашлось</div></div>
-      ${sectionHead("Варпы", "<kbd class='cmd'>/warp место</kbd> — нажми, чтобы скопировать")}${warpsHtml()}
+      ${sectionHead("Куда можно пойти", "Все эти места есть в <kbd class='cmd'>/gps</kbd> — нажми, чтобы скопировать команду")}${warpsHtml()}
       ${sectionHead("Управление", "")}
       <div class="grid g2 keys-grid">${BL.keys.map((k) => `<div class="card keyrow">${`<span class="keys">${k.k.map(kbdHtml).join("+")}</span>`}<span>${esc(k.d)}</span></div>`).join("")}</div>
     </div></section>`;
@@ -937,7 +937,7 @@ const pages = {
               <button type="button" class="btn ghost sm" data-tpl="eco give {nick} 1000">Монеты</button>
               <button type="button" class="btn ghost sm" data-tpl="points give {nick} 100">Поинты</button>
               <button type="button" class="btn ghost sm" data-tpl="minecraft:give {nick} diamond 16">Предмет</button>
-              <button type="button" class="btn ghost sm" data-tpl="lp user {nick} parent addtemp vip 7d">Привилегия на 7 дней</button></div>
+              <button type="button" class="btn ghost sm" data-tpl="lp user {nick} parent addtemp sub 7d accumulate">VIP на 7 дней</button></div>
           </div>
           <div id="prDiscBox" hidden><div class="adm-row"><input id="prPct" type="number" min="1" max="90" placeholder="Скидка, %"><input id="prProd" placeholder="Товары: id через запятую (пусто — все)"></div></div>
           <div class="adm-row"><button class="btn blue">Сохранить промокод</button><button type="button" class="btn ghost" id="prReset">Очистить</button></div>
@@ -1539,7 +1539,7 @@ function godCard(id, i = 0) {
   window.addEventListener("scroll", () => box && (box.hidden = true), { passive: true });
 })();
 
-function warpsHtml() { return `<div class="warp-grid">${(BL.warps || []).map(([id, n]) => `<button class="warp" data-copy="/warp ${esc(id)}" onclick="copyText(this.dataset.copy, 'Скопировано: ' + this.dataset.copy)"><b>${esc(n)}</b><code>/warp ${esc(id)}</code></button>`).join("")}</div>`; }
+function warpsHtml() { return `<div class="warp-grid">${(BL.warps || []).map((n) => `<button class="warp" data-copy="/gps" onclick="copyText(this.dataset.copy, 'Скопировано: /gps')"><b>${esc(n)}</b><code>/gps</code></button>`).join("")}</div>`; }
 function giftCard(g, i, mini = false) {
   return `<div class="gift ${g.big ? "big" : ""} ${mini ? "mini" : ""} pop" style="--d:${i * 40}ms"><span class="gd">День ${g.day}</span><span class="gi gi-${g.icon}">${{ coin: tx("goldcoin"), star: tx("starcoin"), drop: tx("stardrop"), crown: tx("titul") }[g.icon] || ic(g.icon)}</span><b>${esc(g.title)}</b>${mini ? "" : `<small>${esc(g.sub)}</small>`}</div>`;
 }
