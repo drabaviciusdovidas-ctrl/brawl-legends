@@ -699,7 +699,7 @@ const pages = {
         <button class="btn wide buy-btn ${r.top ? "red" : ""}" data-buy="${r.id}">Купить за ${r.price}₽</button></div>`).join("")}</div>
 
 
-      <div class="card vip-card pop"><div class="vip-h"><b>VIP-подписка</b><span class="vip-price"><b>${BL.vip.week}₽</b> неделя · <b>${BL.vip.month}₽</b> месяц</span></div><ul>${BL.vip.perks.map((t) => `<li>${ic("check")}${esc(t)}</li>`).join("")}</ul><p class="muted tiny">Подписка не заменяет привилегию — её можно взять вместе с любой. В игре: <kbd class="cmd">/vip</kbd>.</p></div>
+      <div class="card vip-card pop"><div class="vip-h"><b>VIP-подписка</b><span class="vip-price"><b>${BL.vip.week}₽</b> неделя · <b>${BL.vip.month}₽</b> месяц</span></div><ul>${BL.vip.perks.map((t) => `<li>${ic("check")}${esc(t)}</li>`).join("")}</ul><p class="muted tiny">Подписка не заменяет привилегию — её можно взять вместе с любой. В игре: <kbd class="cmd">/vip</kbd>. Повторная покупка продлевает срок.</p><div class="vip-buy" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn buy-btn" data-buy="vip7">7 дней за ${BL.vip.week}₽</button><button class="btn buy-btn" data-buy="vip30">30 дней за ${BL.vip.month}₽</button></div></div>
       <div class="card pay-info pop">${tx("s_shop", "pi-tx")}<div><b>Как купить</b><p class="muted">Нажми «Купить», впиши ник на сервере и выбери способ оплаты — российские карты и СБП, зарубежные карты, PayPal. После оплаты привилегия выдаётся автоматически, даже если ты не в игре.</p></div></div>
       <p class="muted tiny" style="margin-top:12px">Список взят из меню <b>/donate</b> и прав групп на сервере. Если что-то не совпадает с игрой — верно то, что в игре.</p>
     </div></section>`;
@@ -1310,8 +1310,9 @@ let shopCache = null;
 async function shopInfo() { if (!shopCache) { try { shopCache = await api("/shop"); } catch { shopCache = { products: [], providers: [], external: [], delivery_ready: false, offline: true }; } } return shopCache; }
 
 const PROV_TX = { easydonate: "goldcoin", yookassa: "goldcoin", freekassa: "gravicoin", stripe: "starcoin", paypal: "stardrop", demo: "s_shop" };
+const vipItem = (id) => { const o = { vip7: ["VIP на 7 дней", BL.vip.week], vip30: ["VIP на 30 дней", BL.vip.month] }[id]; return o ? { id, name: o[0], price: o[1], color: "#ffc93c", vip: true, perks: BL.vip.perks.map((t) => ["VIP", t]) } : null; };
 async function openBuy(rankId) {
-  const r = BL.ranks.find((x) => x.id === rankId); if (!r) return;
+  const r = BL.ranks.find((x) => x.id === rankId) || vipItem(rankId); if (!r) return;
   const info = await shopInfo(); const prod = info.products.find((p) => p.id === rankId);
   const nick = (me && (me.game_name || me.minecraft?.name)) || load("buyNick") || "";
   const ru = info.providers.filter((p) => p.region === "ru"), intl = info.providers.filter((p) => p.region === "intl"), test = info.providers.filter((p) => p.region === "test");
@@ -1324,7 +1325,7 @@ async function openBuy(rankId) {
   const d = $("#drawer");
   d.innerHTML = `<div class="dr-top"><div class="crumbs"><span>Привилегии</span><span>›</span><span>Покупка</span></div><button class="x" data-close aria-label="Закрыть">${ic("close")}</button></div>
     <div class="buy-head rk-${r.id}" style="--rc:${r.color}">${rtag(r, "buy-tag")}<div class="buy-price"><b>${prod?.price_rub ?? r.price}</b> ₽${prod?.price_eur ? `<small>или ${prod.price_eur.toFixed(2)} €</small>` : ""}</div></div>
-    <ul class="buy-perks">${r.perks.slice(0, 4).map(([c, dd]) => `<li><code>${esc(c)}</code> ${esc(dd)}</li>`).join("")}${r.perks.length > 4 ? `<li class="muted">и ещё ${r.perks.length - 4}…</li>` : ""}</ul>
+    <ul class="buy-perks">${r.perks.slice(0, r.vip ? 6 : 4).map(([c, dd]) => `<li><code>${esc(c)}</code> ${esc(dd)}</li>`).join("")}${!r.vip && r.perks.length > 4 ? `<li class="muted">и ещё ${r.perks.length - 4}…</li>` : ""}</ul>
     <form id="buyForm" novalidate>
       <div class="field"><label for="buyNick">Ник на сервере</label><input id="buyNick" value="${esc(nick)}" maxlength="16" autocomplete="off" placeholder="например _Dov1s_" required><span class="hint">Привилегия выдаётся на этот ник. Можно купить в подарок другу.</span></div>
       ${info.providers.some((p) => p.email) ? `<div class="field"><label for="buyEmail">E-mail для чека</label><input id="buyEmail" type="email" value="${esc(load("buyEmail") || "")}" maxlength="128" autocomplete="email" placeholder="you@mail.ru"><span class="hint">Нужен для EasyDonate: туда придёт чек об оплате.</span></div>` : ""}
@@ -1373,7 +1374,7 @@ const ORDER_STATE = {
   demo_paid: ["Тестовый заказ оформлен", "Это проверка: деньги не списаны и привилегия не выдана. Когда подключим кассу, здесь будет настоящая выдача.", "s_shop", "ok"],
 };
 function orderCard(p, big = false) {
-  const st = ORDER_STATE[p.status] || ORDER_STATE.created; const r = BL.ranks.find((x) => x.id === p.product);
+  const st = ORDER_STATE[p.status] || ORDER_STATE.created; const r = BL.ranks.find((x) => x.id === p.product) || vipItem(p.product);
   return `<div class="order ${st[3]} ${big ? "big" : ""}">${tx(st[2], "or-tx")}<div class="or-main"><b>${esc(st[0])}</b>${big ? `<p>${esc(st[1])}</p>` : ""}
     <div class="or-meta">${r ? rtag(r, "or-tag") : esc(p.product)}<span>для <b>${esc(p.nick)}</b></span><span>${esc(p.amount)} ${p.currency === "RUB" ? "₽" : "€"}</span><span class="muted">${new Date(p.created_at * 1000).toLocaleString("ru-RU")}</span></div>
     ${p.error ? `<div class="or-err">${esc(p.error)}</div>` : ""}<div class="or-id">Заказ ${esc(p.id)}</div></div></div>`;
