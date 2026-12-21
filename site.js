@@ -616,7 +616,7 @@ const pages = {
         <section class="gch card" id="g-money"><div class="gch-h"><span class="gn">5</span>${tx("g_money", "gch-tx")}<h2>Валюты</h2></div>
           <div class="grid g3">${BL.economy.map((e) => `<div class="cur" style="--c:${e.color}"><span class="coin-tx">${tx({ gold: "goldcoin", gravi: "gravicoin", star: "starcoin" }[e.id])}</span><b>${esc(e.name)}</b><small>${esc(e.text)}</small></div>`).join("")}</div>
           <div class="conv card inset"><b>Обменник</b>
-            <label><input id="cvG" type="number" min="0" value="1"><span>гравикойнов</span></label><span class="eq">=</span><label><input id="cvC" type="number" min="0" value="8"><span>голдкоинов</span></label></div>
+            <label><input id="cvG" type="number" min="0" value="1"><span>гравикойнов</span></label><span class="eq">=</span><label><input id="cvC" type="number" min="0" value="120"><span>голдкоинов</span></label></div>
         </section>
 
         <section class="gch card" id="g-map"><div class="gch-h"><span class="gn">6</span>${tx("g_pin", "gch-tx")}<h2>Карта и GPS</h2></div>
@@ -650,8 +650,8 @@ const pages = {
     </div></section>`;
     // обменник
     const g = $("#cvG"), c = $("#cvC");
-    g.oninput = () => (c.value = Math.max(0, +g.value || 0) * 8);
-    c.oninput = () => (g.value = +(Math.max(0, +c.value || 0) / 8).toFixed(2));
+    g.oninput = () => (c.value = Math.max(0, +g.value || 0) * 120);
+    c.oninput = () => (g.value = +(Math.max(0, +c.value || 0) / 120).toFixed(2));
     // оглавление: прокрутка и подсветка
     $$("[data-toc]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); pages._tocLock = "g-" + a.dataset.toc; pages._spy?.(); $("#g-" + a.dataset.toc).scrollIntoView({ behavior: "smooth", block: "start" }); history.replaceState(null, "", a.getAttribute("href")); }));
     const secs = $$(".gch");
