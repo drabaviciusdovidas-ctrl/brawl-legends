@@ -1685,7 +1685,7 @@ function godCard(id, i = 0) {
     <span class="mc-side ${n.side}">${n.side === "weak" ? "жёлтый путь" : "красный путь"}</span>
     ${godSlot(id)}
     <b class="mc-name">${nameHtml}</b>
-    <span class="mc-pan">${ic(P.icon)}${esc(P.name)} · ст. ${n.tier}</span>
+    <span class="mc-pan">${ic(P.icon)}<span>${esc(P.name)}</span></span>
     <span class="mc-stats"><span class="mcs prot-mc">Защита ${n.prot}</span>${it?.sword ? `<span class="mcs dmg-mc">${tx("sword", "mcs-ic")}${esc((mmPlain(it.sword.lore.join(" ")).match(/Урон\s*([\d.]+)/) || ["", "?"])[1])}</span>` : ""}${it ? `<span class="mcs ok-mc" data-tip="Предметы уже есть на сервере">✔ в игре</span>` : `<span class="mcs wip-mc" data-tip="Предметов этого бога пока нет в ресурспаке">в работе</span>`}</span>
     <span class="mc-ab"><span><i style="color:#FF7A2E">✦</i> ${esc(g.armor)}</span><span><i style="color:#FFC66B">⚔</i> ${esc(it?.sword ? mmPlain(it.sword.dn) : g.weapon || g.sword)}</span></span>
   </button>`;

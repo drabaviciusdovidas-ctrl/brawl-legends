@@ -1359,3 +1359,17 @@ img.i { width: 1.25em; height: 1.25em; object-fit: contain; flex: none; vertical
 .rk-buy { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; } .rk-buy .btn { display: grid; justify-items: center; gap: 1px; padding: 8px 4px; font-size: 19px; line-height: 1.1; } .rk-buy .btn:only-child { grid-column: 1 / -1; } .rk-buy small { font: 400 15px/1.15 var(--head); color: #fff; text-shadow: 0 2px 0 var(--ink); }
 .buy-what { display: grid; justify-items: start; gap: 8px; min-width: 0; } .buy-what .buy-tag { max-width: 100%; object-fit: contain; } .buy-price { flex: none; white-space: nowrap; }
 .buy-days { font: 400 17px/1 var(--head); color: var(--ink); background: linear-gradient(#ffe36a, #ffc21f); border: 3px solid #000; border-radius: 10px; padding: 6px 12px 7px; box-shadow: 0 3px 0 #000; } .buy-days.ever { background: linear-gradient(#8ff09c, #3fc65a); }
+
+/* --- карточки богов: плашка пути в потоке, ничего не вылезает --- */
+.mc-card { align-content: start; padding: 20px 12px 14px; gap: 8px; min-width: 0; }
+.mc-card .mc-side { position: static; justify-self: stretch; margin: 0 -2px; padding: 1px 4px 2px; }
+.mc-card .mc-slot { margin-top: 2px; }
+.mc-card .mc-name { max-width: 100%; box-sizing: border-box; white-space: nowrap; }
+.mc-card .mc-pan { text-align: center; } .mc-card .mc-pan > * { flex: none; }
+.mc-stats { flex-wrap: wrap; } .mcs { white-space: nowrap; }
+.mc-ab { margin-top: auto; }
+.godstrip { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.godstrip .mc-card { padding: 20px 12px 14px; } .godstrip .mc-slot { width: 78px; height: 78px; } .godstrip .mc-item { width: 64px; height: 64px; }
+.godstrip .mc-name { font-size: 24px !important; } .godstrip .mc-side, .godstrip .mcs { font-size: 16px !important; } .godstrip .ok-mc, .godstrip .wip-mc { display: none; }
+@media (max-width: 1000px) { .mc-card .mc-name, .godstrip .mc-name { font-size: 20px !important; padding: 3px 7px 5px; } }
+@media (max-width: 720px) { .godstrip { grid-template-columns: repeat(2, 1fr); gap: 12px; } .mc-card, .godstrip .mc-card { padding: 18px 8px 12px; } .mc-card .mc-name, .godstrip .mc-name { font-size: 20px !important; padding: 3px 7px 5px; } .mc-ab span { padding: 4px 6px; } }
