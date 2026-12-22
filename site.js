@@ -734,7 +734,7 @@ const pages = {
     <section class="section" id="d-ranks"><div class="wrap">
       ${sectionHead("Привилегии", "Каждая следующая включает всё из предыдущих", "", "ic_s_stardrop")}
       <div class="rank-ladder don-ranks">${all.filter((r) => !r.off).map((r, i) => `<div class="card rank pop lift rk-${r.id} ${r.top ? "top" : ""}" style="--rc:${r.color};--d:${i * 40}ms">
-        <div class="rk-head"><span class="rk-star s${i}">${tx("ic_s_stardrop")}</span>${rtag(r, "rk-tagbig")}<div class="rk-price"><b>${r.price}</b>₽</div></div>
+        <div class="rk-head"><span class="rk-star">${tx("star_" + r.id)}</span>${rtag(r, "rk-tagbig")}<div class="rk-price"><b>${r.price}</b>₽</div></div>
         <div class="rk-store"><span data-tip="Строк в рюкзаке /backpack">${ic("case")}${r.backpack}</span>${r.ender ? `<span data-tip="Рядов в эндер-сундуке /ec">${ic("safe")}${r.ender}</span>` : ""}<span data-tip="Новых возможностей">${ic("bolt")}${r.perks.length}</span></div>
         <ul>${r.perks.map(([c, d]) => `<li><code>${esc(c)}</code><span>${esc(d)}</span></li>`).join("")}${i ? `<li class="inh">+ всё из «${esc(all[i - 1].name)}»</li>` : ""}</ul>
         <button class="btn wide buy-btn ${r.top ? "red" : ""}" data-buy="${r.id}">Купить за ${r.price}₽</button></div>`).join("")}</div>
