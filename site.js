@@ -431,7 +431,6 @@ const pages = {
     </section>
 
 
-    <div class="ticker"><div class="ticker-in" id="ticker"></div></div>
 
     <section class="section"><div class="wrap">
       ${sectionHead("Что тебя ждёт", "Всё, что уже работает на сервере")}
@@ -440,8 +439,8 @@ const pages = {
         { title: "16 богов", color: "#ffc93c", icon: "crown", tx: "titul", href: "#/gods", text: "Олимп, Египет, Асгард и Подземное царство. Защита до 40 и ульта на Shift + ПКМ." },
         { title: "Режимы Brawl Stars", color: "#ff4d5e", icon: "swords", tx: "g_modes", href: "#/modes", text: `Захват кристаллов, Броулбол, Нокаут и ещё ${BL.modes.filter((m) => m.cmd).length - 3} режима с кубками — /game.` },
         { title: "Эффекты веток", color: "#a259ff", icon: "bolt", tx: "s_hyper", href: "#/guide?effects", text: "Уровни I–IV: каждый город ветки усиливает её способность, бог даёт ульту." },
-        { title: "Рыбалка", color: "#4cd964", icon: "fish", tx: "s_hook", href: "#/rewards?fish", text: "Шесть удочек бравлеров — от удочки Шелли до удочки акулы Леона." },
-        { title: "Подарки и кейсы", color: "#ff5ec7", icon: "gift", tx: "s_stardrop", href: "#/rewards", text: "Подарок каждый день, ежедневный кейс, кейс с титулами и боевой пропуск." },
+        { title: "Рыбалка", color: "#4cd964", icon: "fish", tx: "s_hook", href: "#/guide?fish", text: "Шесть удочек бравлеров — от удочки Шелли до удочки акулы Леона." },
+        { title: "Подарки и кейсы", color: "#ff5ec7", icon: "gift", tx: "s_stardrop", href: "#/guide?gifts", text: "Подарок каждый день, ежедневный кейс, кейс с титулами и боевой пропуск." },
       ].map(featCard).join("")}</div>
     </div></section>
 
@@ -476,8 +475,6 @@ const pages = {
     countUp(view);
     const news = await newsList();
     const hn = $("#homeNews"); if (hn) hn.innerHTML = news.length ? news.slice(0, 3).map(newsCard).join("") : `<div class="card empty-st">${ic("info")}Новостей пока нет.</div>`;
-    const tk = $("#ticker");
-    if (tk) { const items = (news.length ? news : [{ tag: "update", title: "Добро пожаловать на BrawlLegends" }]).map((n) => `<span><i class="tag ${esc(n.tag)}">${esc(tagName[n.tag] || "")}</i>${esc(n.title)}</span>`).join(""); tk.innerHTML = items + items + items; }
     const list = await servers();
     const box = $("#ipBox"); if (box) box.innerHTML = ipCard(list[0] || { status: { online: false } });
   },
@@ -597,7 +594,7 @@ const pages = {
         </section>
 
         <section class="gch card" id="g-branch"><div class="gch-h"><span class="gn">3</span>${tx("titul", "gch-tx")}<h2>Хаб и ветка</h2></div>
-          <p>После брони <b>Гром</b> (Лайттаун) выбираешь один из четырёх хабов. В каждом хабе две ветки, в каждом городе ветки — два сета:</p>
+          <p>После брони <b>Гром</b> (Лайт Таун) выбираешь один из четырёх хабов. В каждом хабе две ветки, в каждом городе ветки — два сета:</p>
           <div class="ysplit"><div class="ys y"><b>Левый сет → жёлтый путь</b><span>Ведёт к богу послабее. Путь короче на одну ступень, Защита бога 35.</span></div><div class="ys r"><b>Правый сет → красный путь</b><span>Ведёт к сильнейшему богу пары. На ступень длиннее, Защита 40.</span></div></div>
           <p class="muted">Части брони разных веток можно смешивать: у каждой ветки своя способность, а полный сет одной брони даёт бонус.</p>
           <a class="btn blue sm" href="#/tree">${ic("tree")}Открыть дерево</a>
@@ -639,7 +636,6 @@ const pages = {
         <section class="gch card" id="g-gifts"><div class="gch-h"><span class="gn">9</span>${tx("s_stardrop", "gch-tx")}<h2>Подарки и кейсы</h2></div>
           <p><kbd class="cmd">/подарки</kbd> — один подарок в день. Пропуск не сбрасывает серию, после 7-го дня всё по кругу.</p>
           <div class="gift-row">${BL.gifts.map((g, i) => giftCard(g, i, true)).join("")}</div>
-          <a class="btn blue sm" href="#/rewards">${ic("gift")}Все награды</a>
         </section>
 
         <section class="gch card" id="g-rules"><div class="gch-h"><span class="gn">10</span>${tx("clock", "gch-tx")}<h2>АФК и правила</h2></div>
@@ -710,26 +706,8 @@ const pages = {
     coinBox();
   },
 
-  rewards() {
-    const q = location.hash.split("?")[1];
-    view.innerHTML = `${pageHero("Каждый день", "Награды", "Подарки дня, кейсы, боевой пропуск и рыбалка — всё, что даёт ресурсы помимо фарма в городах.", "gift", "#ff5ec7")}
-    <section class="section"><div class="wrap">
-      ${sectionHead("Подарки дня", "<kbd class='cmd'>/подарки</kbd> · <kbd class='cmd'>/gifts</kbd> · <kbd class='cmd'>/daily</kbd>")}
-      <div class="card gift-board pop"><div class="gift-row big">${BL.gifts.map((g, i) => giftCard(g, i)).join("")}</div>
-        <div class="gift-rules"><span>${ic("check")}Один подарок в календарный день</span><span>${ic("check")}Пропуск не сжигает серию</span><span>${ic("check")}После 7-го дня — по кругу</span></div></div>
-      ${sectionHead("Кейсы", "")}
-      <div class="grid g3">
-        <div class="card case pop lift" style="--c:#2f8bff"><span class="case-ic tx-ic">${tx("g_mystery")}</span><h3>Ежедневный кейс</h3><p class="muted">Ключ — в подарке 3-го дня («Большой ящик») и в <kbd class="cmd">/freekeys</kbd> раз в 12 часов. Открывать — <kbd class="cmd">/gps</kbd> → «Кейсы».</p></div>
-        <div class="card case pop lift" style="--c:#ffc93c"><span class="case-ic tx-ic">${tx("titul")}</span><h3>Кейс с титулами</h3><p class="muted">Ключ — в подарке 7-го дня («Мегаящик»). Титулы показываются рядом с ником.</p></div>
-        <div class="card case pop lift" style="--c:#ff5ec7"><span class="case-ic tx-ic">${tx("trophy")}</span><h3>BrawlPass</h3><p class="muted">Задания дня и недели, награды по уровням сезона — <kbd class="cmd">/bp</kbd>.</p></div>
-        <div class="card case pop lift" style="--c:#4cd964"><span class="case-ic tx-ic">${tx("titul")}</span><h3>Бравлер дня</h3><p class="muted">Очки за победы в автоивентах и голы в Броулболе. В 00:00 (МСК) трое лучших получают награду: 1000 монет + 30 старкоинов, 600 + 20, 300 + 10. Топ — <kbd class="cmd">/bday</kbd>.</p></div>
-        <div class="card case pop lift" style="--c:#a259ff"><span class="case-ic tx-ic">${tx("goldcoin")}</span><h3>Промокоды</h3><p class="muted">Следи за новостями в Discord и Telegram и вводи коды: <kbd class="cmd">/promo код</kbd>.</p></div>
-      </div>
-      <div id="fish">${sectionHead("Рыбалка", "Удочки бравлеров — покупаются по очереди, без крафта")}</div>
-      <div class="card pop">${rodsHtml()}<p class="muted tiny" style="margin:12px 0 0">Ловля — ${kbdHtml("ЛКМ")}. Удочки неразрушаемые, на них ванильные чары.</p></div>
-    </div></section>`;
-    if (q === "fish") setTimeout(() => $("#fish").scrollIntoView({ block: "start" }), 30);
-  },
+  // Страницы «Награды» больше нет: старые ссылки ведут в гайд.
+  rewards() { location.replace(location.hash.includes("fish") ? "#/guide?fish" : "#/guide?gifts"); },
 
   commands() {
     const cats = { "": "Все", base: "Основные", nav: "Навигация", eco: "Экономика", modes: "Режимы", social: "Общение", fun: "Развлечения", rank: "Привилегии" };
@@ -1583,7 +1561,7 @@ function mcTooltip() {
     <div class="l gray">Без эффектов<span class="an">4</span></div>
     <div class="l blue">🛡 Защита 8<span class="an">5</span></div>
     <div class="l">&nbsp;</div>
-    <div class="l ital">«Над облаками Лайттауна<br>гремит не небо — гремит броня»<span class="an">6</span></div>
+    <div class="l ital">«Над облаками Лайт Тауна<br>гремит не небо — гремит броня»<span class="an">6</span></div>
     <div class="l dark">────────────</div>
     <div class="l gray">Следующая ступень:<span class="an">7</span></div>
     <div class="l purple">◆ Метеор · Лиановая · Водяная · Снежная</div>
@@ -1620,7 +1598,7 @@ async function route() {
   window.scrollTo(0, 0);
   view.classList.remove("enter"); void view.offsetWidth; view.classList.add("enter");
   await (pages[name] || pages.notfound)();
-  document.title = ({ home: "BrawlLegends", tree: "Дерево веток", gods: "Боги", cities: "Города", guide: "Гайд", modes: "Режимы", ranks: "Привилегии", pay: "Оплата", rewards: "Награды", commands: "Команды", faq: "FAQ", news: "Новости", login: "Вход", register: "Регистрация", cabinet: "Кабинет", admin: "Админка" }[name] || "BrawlLegends") + (name === "home" ? "" : " · BrawlLegends");
+  document.title = ({ home: "BrawlLegends", tree: "Дерево веток", gods: "Боги", cities: "Города", guide: "Гайд", modes: "Режимы", ranks: "Привилегии", pay: "Оплата", commands: "Команды", faq: "FAQ", news: "Новости", login: "Вход", register: "Регистрация", cabinet: "Кабинет", admin: "Админка" }[name] || "BrawlLegends") + (name === "home" ? "" : " · BrawlLegends");
 }
 window.addEventListener("hashchange", route);
 $("#burger").onclick = () => $("#links").classList.toggle("open");
