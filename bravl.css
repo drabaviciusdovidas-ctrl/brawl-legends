@@ -1354,3 +1354,7 @@ img.i { width: 1.25em; height: 1.25em; object-fit: contain; flex: none; vertical
 .ume-m a, .ume-m button { display: flex; align-items: center; gap: 10px; min-width: 168px; padding: 9px 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 800 15.5px var(--body); text-decoration: none; text-align: left; cursor: pointer; } .ume-m a:hover, .ume-m button:hover { background: var(--panel2); } .ume-m img { width: 26px; height: 26px; } .ume-m button { color: #b3263a; border-top: 2px solid var(--panel2); border-radius: 0 0 8px 8px; }
 
 .don-ranks .stag.rk-tagbig { filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+
+/* --- навсегда или на 30 дней --- */
+.rk-buy { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; } .rk-buy .btn { display: grid; justify-items: center; gap: 1px; padding: 8px 4px; font-size: 19px; line-height: 1.1; } .rk-buy .btn:only-child { grid-column: 1 / -1; } .rk-buy small { font: 800 13px var(--body); }
+.buy-days { font-weight: 800; }

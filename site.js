@@ -732,12 +732,12 @@ const pages = {
       <nav class="don-nav">${jump.map(([id, n, t, s]) => `<button type="button" data-jump="${id}">${tx(t)}<b>${n}</b><small>${s}</small></button>`).join("")}</nav></div></section>
 
     <section class="section" id="d-ranks"><div class="wrap">
-      ${sectionHead("Привилегии", "Каждая следующая включает всё из предыдущих", "", "ic_s_stardrop")}
+      ${sectionHead("Привилегии", "Каждая следующая включает всё из предыдущих. Можно взять навсегда или на 30 дней", "", "ic_s_stardrop")}
       <div class="rank-ladder don-ranks">${all.filter((r) => !r.off).map((r, i) => `<div class="card rank pop lift rk-${r.id} ${r.top ? "top" : ""}" style="--rc:${r.color};--d:${i * 40}ms">
         <div class="rk-head"><span class="rk-star">${tx("star_" + r.id)}</span>${rtag(r, "rk-tagbig")}<div class="rk-price"><b>${r.price}</b>₽</div></div>
         <div class="rk-store"><span data-tip="Строк в рюкзаке /backpack">${ic("case")}${r.backpack}</span>${r.ender ? `<span data-tip="Рядов в эндер-сундуке /ec">${ic("safe")}${r.ender}</span>` : ""}<span data-tip="Новых возможностей">${ic("bolt")}${r.perks.length}</span></div>
         <ul>${r.perks.map(([c, d]) => `<li><code>${esc(c)}</code><span>${esc(d)}</span></li>`).join("")}${i ? `<li class="inh">+ всё из «${esc(all[i - 1].name)}»</li>` : ""}</ul>
-        <button class="btn wide buy-btn ${r.top ? "red" : ""}" data-buy="${r.id}">Купить за ${r.price}₽</button></div>`).join("")}</div>
+        <div class="rk-buy"><button class="btn buy-btn ${r.top ? "red" : ""}" data-buy="${r.id}"><small>Навсегда</small>${r.price}₽</button>${r.temp ? `<button class="btn blue buy-btn" data-buy="${r.id}-30d"><small>30 дней</small>${r.temp}₽</button>` : ""}</div></div>`).join("")}</div>
     </div></section>
 
     <section class="section" id="d-vip"><div class="wrap">
@@ -1001,7 +1001,7 @@ const pages = {
     const inp = (id, fn, ms = 250) => { let t; $(id).addEventListener("input", () => { clearTimeout(t); t = setTimeout(fn, ms); }); };
     const fail = (sel, ex) => { const e = $(sel); e.textContent = ex.message; e.hidden = false; };
     const csv = (name, rows) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((x) => x.map((v) => `"${String(v ?? "").replace(/^[=+@-]/, "'$&").replace(/"/g, '""')}"`).join(";")).join("\r\n")], { type: "text/csv" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
-    const prodName = (id) => (BL.ranks.find((x) => x.id === id) || vipItem(id) || coinItem(id) || caseItem(id))?.name || id;
+    const prodName = (id) => (BL.ranks.find((x) => x.id === id) || vipItem(id) || coinItem(id) || caseItem(id) || tempItem(id))?.name || id;
     const STAT = { created: "не оплачен", paid: "ждёт выдачи", delivered: "выдан", canceled: "отменён", external: "EasyDonate", demo_paid: "тест" };
     const orderRow = (p) => `<div class="adm-acc-row"><div><b>${esc(p.nick)}</b> · ${esc(prodName(p.product))} · ${esc(p.amount)} ${p.currency === "RUB" ? "₽" : "€"} <span class="ost ${p.status}">${STAT[p.status] || p.status}</span><div class="muted tiny">${date(p.created_at)} · ${esc(p.provider)} · ${esc(p.id)}${p.error ? ` · ${esc(p.error)}` : ""}</div></div><span>${p.provider !== "demo" && ["created", "paid"].includes(p.status) ? `<button class="btn ghost sm" data-oa="retry" data-id="${esc(p.id)}">${p.status === "paid" ? "Выдать ещё раз" : "Проверить оплату"}</button> <button class="btn ghost sm${p.status === "created" ? " danger" : ""}" data-oa="${p.status === "paid" ? "delivered" : "cancel"}" data-id="${esc(p.id)}">${p.status === "paid" ? "Выдано вручную" : "Отменить"}</button>` : ""}</span></div>`;
     const none = (t) => `<p class="muted">${t}</p>`;
@@ -1438,6 +1438,8 @@ const vipItem = (id) => { const o = { vip7: ["VIP на 7 дней", BL.vip.week]
 const COINS = { per_rub: 2, eur_per_rub: 0.011, min_rub: 50, max_rub: 10000 };
 const coinsWord = (n) => `${n} ${plural(n, "старкоин", "старкоина", "старкоинов")}`;
 const coinItem = (id) => { const n = +(/^starcoins-(\d+)$/.exec(id) || [])[1]; return n ? { id: "starcoins", name: coinsWord(n), price: n / COINS.per_rub, color: "#4cd964", coins: n, perks: [["/shop", "стардроп, пассивки, гиперзаряды и другое"]] } : null; };
+/* ---------- привилегии на 30 дней: rare-30d ---------- */
+const tempItem = (id) => { const r = BL.ranks.find((x) => `${x.id}-30d` === id); return r && r.temp ? { ...r, name: `${r.name} на 30 дней`, price: r.temp, days: 30 } : null; };
 /* ---------- кейсы ---------- */
 const RAR = { COMMON: ["Обычная", "#9aa6c4"], UNCOMMON: ["Необычная", "#4fd36a"], RARE: ["Редкая", "#4a8dff"], EPIC: ["Эпическая", "#b05cff"], MYTHIC: ["Мифическая", "#ff4f8b"], LEGENDARY: ["Легендарная", "#ffb01f"] };
 const pct = (v) => (v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100).toString().replace(".", ",") + "%";
@@ -1458,14 +1460,14 @@ async function livePrices(page) {
   const info = await shopInfo(); if (info.offline || !info.products?.length) return;
   let ch = false; const by = Object.fromEntries(info.products.map((p) => [p.id, p]));
   const put = (o, k, id) => { const p = by[id]; if (p && o[k] !== p.price_rub) { o[k] = p.price_rub; ch = true; } };
-  BL.ranks.forEach((x) => { put(x, "price", x.id); if (!!x.off !== !by[x.id]) { x.off = !by[x.id]; ch = true; } });
+  BL.ranks.forEach((x) => { put(x, "price", x.id); const t = by[`${x.id}-30d`]; if ((x.temp || 0) !== (t?.price_rub || 0) && info.products.some((p) => /-30d$/.test(p.id))) { x.temp = t?.price_rub || 0; ch = true; } if (!!x.off !== !by[x.id]) { x.off = !by[x.id]; ch = true; } });
   BL.cases.forEach((x) => { if (!by[x.id]) return; put(x, "price", x.id); });
   if (info.products.some((p) => p.group === "case")) BL.cases.forEach((x) => { if (!!x.off !== !by[x.id]) { x.off = !by[x.id]; ch = true; } });
   put(BL.vip, "week", "vip7"); put(BL.vip, "month", "vip30");
   if (ch && location.hash.startsWith("#/" + page)) { const y = scrollY; pages[page](); scrollTo(0, y); }
 }
 async function openBuy(rankId) {
-  const r = BL.ranks.find((x) => x.id === rankId) || vipItem(rankId) || coinItem(rankId) || caseItem(rankId); if (!r) return;
+  const r = BL.ranks.find((x) => x.id === rankId) || vipItem(rankId) || coinItem(rankId) || caseItem(rankId) || tempItem(rankId); if (!r) return;
   const info = await shopInfo(); const prod = r.coins ? { price_rub: r.price, price_eur: Math.round(r.price * (info.starcoins || COINS).eur_per_rub * 100) / 100 } : info.products.find((p) => p.id === rankId) || (r.kase > 1 && (() => { const b = info.products.find((p) => p.id === r.id); return b && { price_rub: b.price_rub * r.kase, price_eur: b.price_eur ? Math.round(b.price_eur * r.kase * 100) / 100 : null }; })());
   const nick = (me && (me.game_name || me.minecraft?.name)) || load("buyNick") || "";
   const ru = info.providers.filter((p) => p.region === "ru"), intl = info.providers.filter((p) => p.region === "intl"), test = info.providers.filter((p) => p.region === "test");
@@ -1477,7 +1479,7 @@ async function openBuy(rankId) {
   const none = !info.providers.length && !ext;
   const d = $("#drawer");
   d.innerHTML = `<div class="dr-top"><div class="crumbs"><span>Донат</span><span>›</span><span>Покупка</span></div><button class="x" data-close aria-label="Закрыть">${ic("close")}</button></div>
-    ${r.kase ? `<div class="buy-case" style="--c:${r.color}">${tx(r.img)}</div>` : ""}<div class="buy-head rk-${r.id}" style="--rc:${r.color}">${rtag(r, "buy-tag")}<div class="buy-price"><b>${prod?.price_rub ?? r.price}</b> ₽${prod?.price_eur ? `<small>или ${prod.price_eur.toFixed(2)} €</small>` : ""}</div></div>
+    ${r.kase ? `<div class="buy-case" style="--c:${r.color}">${tx(r.img)}</div>` : ""}<div class="buy-head rk-${r.id}" style="--rc:${r.color}">${rtag(r, "buy-tag")}${r.days ? `<span class="buy-days">на ${r.days} дней</span>` : ""}<div class="buy-price"><b>${prod?.price_rub ?? r.price}</b> ₽${prod?.price_eur ? `<small>или ${prod.price_eur.toFixed(2)} €</small>` : ""}</div></div>
     <ul class="buy-perks">${r.perks.slice(0, r.vip ? 6 : 4).map(([c, dd]) => `<li><code>${esc(c)}</code> ${esc(dd)}</li>`).join("")}${!r.vip && r.perks.length > 4 ? `<li class="muted">и ещё ${r.perks.length - 4}…</li>` : ""}</ul>
     <form id="buyForm" novalidate>
       <div class="field"><label for="buyNick">Ник на сервере</label><input id="buyNick" value="${esc(nick)}" maxlength="16" autocomplete="off" placeholder="например kwaki4_" required><span class="hint">${r.coins ? "Старкоины придут" : r.kase ? "Ключи придут" : "Привилегия выдаётся"} на этот ник. Можно купить в подарок другу.</span></div>
@@ -1543,10 +1545,10 @@ const ORDER_STATE = {
   demo_paid: ["Тестовый заказ оформлен", "Это проверка: деньги не списаны и привилегия не выдана. Когда подключим кассу, здесь будет настоящая выдача.", "s_shop", "ok"],
 };
 function orderCard(p, big = false) {
-  const st = ORDER_STATE[p.status] || ORDER_STATE.created; const r = BL.ranks.find((x) => x.id === p.product) || vipItem(p.product) || coinItem(p.product) || caseItem(p.product);
+  const st = ORDER_STATE[p.status] || ORDER_STATE.created; const r = BL.ranks.find((x) => x.id === p.product) || vipItem(p.product) || coinItem(p.product) || caseItem(p.product) || tempItem(p.product);
   const say = (t) => (r?.kase ? t.replace("Привилегия выдана. Перезайди на сервер, если ты был онлайн.", "Ключи выданы. Открывай кейс на сервере.").replace("Выдаём привилегию на сервере…", "Выдаём ключи…").replace("привилегия не выдана", "ключи не выданы") : r?.coins ? t.replace("Привилегия выдана. Перезайди на сервер, если ты был онлайн.", "Старкоины начислены. Потратить их можно в /shop.").replace("Выдаём привилегию на сервере…", "Начисляем старкоины…").replace("привилегия не выдана", "старкоины не начислены") : t);
   return `<div class="order ${st[3]} ${big ? "big" : ""}">${tx(st[2], "or-tx")}<div class="or-main"><b>${esc(st[0])}</b>${big ? `<p>${esc(say(st[1]))}</p>` : ""}
-    <div class="or-meta">${r ? rtag(r, "or-tag") : esc(p.product)}<span>для <b>${esc(p.nick)}</b></span><span>${esc(p.amount)} ${p.currency === "RUB" ? "₽" : "€"}</span><span class="muted">${new Date(p.created_at * 1000).toLocaleString("ru-RU")}</span></div>
+    <div class="or-meta">${r ? rtag(r, "or-tag") : esc(p.product)}${r?.days ? `<span>${r.days} дней</span>` : ""}<span>для <b>${esc(p.nick)}</b></span><span>${esc(p.amount)} ${p.currency === "RUB" ? "₽" : "€"}</span><span class="muted">${new Date(p.created_at * 1000).toLocaleString("ru-RU")}</span></div>
     ${p.error ? `<div class="or-err">${esc(p.error)}</div>` : ""}<div class="or-id">Заказ ${esc(p.id)}</div></div></div>`;
 }
 

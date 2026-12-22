@@ -329,27 +329,27 @@ window.BL = {
   // Привилегии — как в меню /donate на сервере (DeluxeMenus donate.yml) и правах LuckPerms.
   // Каждая следующая включает всё из предыдущих. perks — только то, что добавляет эта привилегия.
   ranks: [
-    { id: "rare", name: "Редкий", price: 59, color: "#3f8f3a", backpack: 2, perks: [
+    { id: "rare", name: "Редкий", price: 59, temp: 29, color: "#3f8f3a", backpack: 2, perks: [
       ["/kit rare", "кит Редкого"], ["/hat", "надеть предмет на голову"], ["/craft", "переносной верстак"], ["/disposal", "мусорка"] ] },
-    { id: "superrare", name: "Сверхредкий", price: 149, color: "#5c7bb0", backpack: 3, ender: 2, perks: [
+    { id: "superrare", name: "Сверхредкий", price: 149, temp: 69, color: "#5c7bb0", backpack: 3, ender: 2, perks: [
       ["/kit superrare", "кит Сверхредкого"], ["/ec", "открыть эндер-сундук где угодно"], ["/feed", "утолить голод"],
       ["/ptime", "своё время суток"], ["/pweather", "своя погода"] ] },
-    { id: "epic", name: "Эпический", price: 299, color: "#96289c", backpack: 4, perks: [
+    { id: "epic", name: "Эпический", price: 299, temp: 129, color: "#96289c", backpack: 4, perks: [
       ["/kit epic", "кит Эпического"], ["/tpa <ник>", "телепорт к игроку по запросу"], ["/back", "вернуться туда, откуда телепортировался"],
       ["/fix", "починить предмет в руке"] ] },
-    { id: "mythic", name: "Мифический", price: 499, color: "#b02a2a", backpack: 4, ender: 3, perks: [
+    { id: "mythic", name: "Мифический", price: 499, temp: 199, color: "#b02a2a", backpack: 4, ender: 3, perks: [
       ["/kit mythic", "кит Мифического"], ["/heal", "восстановить здоровье (раз в 5 минут)"], ["/anvil", "наковальня с собой"],
       ["/grindstone", "точило с собой"], ["/bc", "объявление в чат (раз в 10 минут)"] ] },
-    { id: "legendary", name: "Легендарный", price: 749, color: "#e0a11c", backpack: 5, ender: 3, perks: [
+    { id: "legendary", name: "Легендарный", price: 749, temp: 299, color: "#e0a11c", backpack: 5, ender: 3, perks: [
       ["/kit legendary", "кит Легендарного"], ["/repair all", "починить весь инвентарь"], ["/tpahere <ник>", "позвать игрока к себе по запросу"],
       ["/kittycannon", "стрельнуть кошкой"] ] },
-    { id: "chromatic", name: "Хроматический", price: 999, color: "linear-gradient(90deg,#ff8a2b,#ff3f96)", backpack: 6, ender: 4, perks: [
+    { id: "chromatic", name: "Хроматический", price: 999, temp: 399, color: "linear-gradient(90deg,#ff8a2b,#ff3f96)", backpack: 6, ender: 4, perks: [
       ["/kit chromatic", "кит Хроматического"], ["/nick", "изменить ник"], ["/back", "вернуться и на место смерти"],
       ["/beezooka", "кинуть взрывную пчелу"] ] },
-    { id: "ulegendary", name: "Ультра легендарный", price: 1499, color: "linear-gradient(90deg,#d92f2f,#e69a22,#3fb53a,#2aa6d8,#4a4fe0,#b13ed2)", backpack: 6, ender: 5, perks: [
+    { id: "ulegendary", name: "Ультра легендарный", price: 1499, temp: 599, color: "linear-gradient(90deg,#d92f2f,#e69a22,#3fb53a,#2aa6d8,#4a4fe0,#b13ed2)", backpack: 6, ender: 5, perks: [
       ["/kit ultralegenda", "кит Ультра легендарного"], ["/houses", "можно иметь 4 участка вместо 3"], ["/afk", "не кикает за АФК"],
       ["/condense", "сжать ресурсы в блоки"] ] },
-    { id: "aid", name: "Аид", price: 2499, color: "linear-gradient(90deg,#6a2a2a,#8f1f1f,#4a1414)", backpack: 6, ender: 6, top: true, perks: [
+    { id: "aid", name: "Аид", price: 2499, temp: 999, color: "linear-gradient(90deg,#6a2a2a,#8f1f1f,#4a1414)", backpack: 6, ender: 6, top: true, perks: [
       ["/kit aid", "лучший кит"], ["/fly", "полёт (в бою выключается)"], ["/grantepic <ник>", "подарить Эпический на 30 дней (раз в 30 дней)"] ] },
   ],
 
