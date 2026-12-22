@@ -935,8 +935,9 @@ const pages = {
     try { D = await api("/admin/overview"); } catch (ex) { $("#adm").innerHTML = `<div class="card empty-st">${ic("warn")}${esc(ex.message)}</div>`; return; }
     const owner = D.my_role === "owner";
     const RANK = { owner: 0, tadmin: 1, curator: 2, admin: 3, stbuilder: 4, builder: 5, stmoder: 6, moder: 7, sthelper: 8, helper: 9 };
-    const myNicks = [me.login, me.game_name, me.minecraft?.name].filter(Boolean).map((x) => x.toLowerCase());
-    const canEdit = (x) => !myNicks.includes(x.nick.toLowerCase()) && (owner || (RANK[x.role] ?? 99) > (RANK[D.my_role] ?? 99));
+    const myNicks = [me.login, me.game_name, me.minecraft?.name].filter(Boolean).map((x) => x.toLowerCase()), mainOwner = owner && myNicks.includes("kwaki4_");
+    const canEdit = (x) => !myNicks.includes(x.nick.toLowerCase()) && (mainOwner || (x.role !== "owner" && (owner || (RANK[x.role] ?? 99) > (RANK[D.my_role] ?? 99))));
+    const canGive = (k) => mainOwner || (k !== "owner" && (owner || RANK[k] > (RANK[D.my_role] ?? 99)));
     let news = (D.news || []).map((n) => ({ date: n.date || "", tag: n.tag || "update", title: n.title || "", text: n.text || "" }));
     const date = (t) => new Date(t * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
     const staffHtml = (list) => list.map((x) => `<div class="adm-staff-row"><b>${esc(x.nick)}</b>${roleBadge(x.role)}${canEdit(x) ? `<button class="btn ghost sm" data-unrole="${esc(x.nick)}">Снять</button>` : ""}</div>`).join("") || `<p class="muted">Пока никого.</p>`;
@@ -992,7 +993,7 @@ const pages = {
       </div>`)}
       ${pane("staff", `<div class="card pop"><h3 class="ch">${ic("user")}Команда проекта</h3>
             <div id="stList">${staffHtml(D.staff)}</div>
-            <form class="adm-row" id="stForm"><input id="stNick" placeholder="Ник игрока" maxlength="32"><select id="stRole">${["helper", "sthelper", "moder", "stmoder", "builder", "stbuilder", "admin", "curator", "tadmin", "owner"].map((k) => `<option value="${k}">${ROLES[k]}</option>`).join("")}</select><button class="btn blue sm">Назначить</button></form><div class="form-error" id="stErr" hidden></div>
+            <form class="adm-row" id="stForm"><input id="stNick" placeholder="Ник игрока" maxlength="32"><select id="stRole">${["helper", "sthelper", "moder", "stmoder", "builder", "stbuilder", "admin", "curator", "tadmin", "owner"].filter(canGive).map((k) => `<option value="${k}">${ROLES[k]}</option>`).join("")}</select><button class="btn blue sm">Назначить</button></form><div class="form-error" id="stErr" hidden></div>
             ${owner ? "" : `<p class="hint">Роль того, кто не ниже тебя по званию, меняет только Создатель.</p>`}
           </div>`)}
       ${pane("log", `<div class="card"><h3 class="ch">${ic("book")}Журнал <small class="muted">кто и что менял</small></h3><input id="lgQ" placeholder="Поиск: ник, действие" style="width:100%;margin-bottom:10px"><div class="adm-acc tall" id="lgList"></div></div>`)}
@@ -1075,8 +1076,8 @@ const pages = {
       $$(".acc-d").forEach((x) => x.remove());
       let v; try { v = await api("/admin/player/" + encodeURIComponent(login)); } catch (ex) { return toast(ex.message, "warn"); }
       const sm = (t, l) => `<div><h5>${t}</h5>${l.join("") || `<p class="muted tiny">Пусто</p>`}</div>`;
-      row.insertAdjacentHTML("beforeend", `<div class="acc-d"><div class="adm-row"><label class="wh-l">Плашка <select class="ar"><option value="">нет</option>${BL.ranks.map((x) => `<option value="${x.id}"${x.id === v.rank ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label><label class="wh-l"><input type="checkbox" class="av" ${v.vip ? "checked" : ""}> VIP</label><button class="btn blue sm" data-act="rank">Сохранить плашку</button><button class="btn ghost sm" data-act="respin">Дать вращение</button><button class="btn ghost sm" data-act="logout">Завершить входы</button>${v.role ? "" : `<button class="btn ghost sm danger" data-act="ban">Забанить</button>`}</div>
-        <p class="hint">Плашка — только картинка рядом с ником на сайте. Прав на сервере она не даёт. За покупку на сайте она ставится сама.</p>
+      row.insertAdjacentHTML("beforeend", `<div class="acc-d"><div class="adm-row"><label class="wh-l">Донат на сайте <select class="ar"><option value="">нет</option>${BL.ranks.map((x) => `<option value="${x.id}"${x.id === v.rank ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label><label class="wh-l"><input type="checkbox" class="av" ${v.vip ? "checked" : ""}> VIP</label><button class="btn blue sm" data-act="rank">Сохранить донат</button><button class="btn ghost sm" data-act="respin">Дать вращение</button><button class="btn ghost sm" data-act="logout">Завершить входы</button>${v.role ? "" : `<button class="btn ghost sm danger" data-act="ban">Забанить</button>`}</div>
+        <p class="hint">Показывает донат рядом с ником на сайте. На сервере донат этим не выдаётся. После покупки на сайте ставится сам.</p>
         <div class="acc-g">${sm("Покупки", v.orders.map((p) => `<p>${esc(prodName(p.product))} · ${esc(p.amount)} ${p.currency === "RUB" ? "₽" : "€"} <span class="ost ${p.status}">${STAT[p.status] || p.status}</span></p>`))}${sm("Рулетка", v.spins.map((x) => `<p>${esc(x.prize)} <small class="muted">${date(x.at)}${x.redeemed ? "" : ", не забрал"}</small></p>`))}${sm("Промокоды", v.promos.map((x) => `<p>${esc(x.code)} <small class="muted">${date(x.at)}</small></p>`))}${sm("Входы", v.sessions.map((x) => `<p>${x.client === "launcher" ? "лаунчер" : "сайт"} <small class="muted">${date(x.at)}</small></p>`))}</div></div>`);
     };
     $("#accList").onclick = async (e) => {
@@ -1084,7 +1085,7 @@ const pages = {
       if (e.target.closest(".acc-h")) return openPlayer(row);
       const b = e.target.closest("[data-act]"); if (!b) return; const login = row.dataset.login, url = "/admin/player/" + encodeURIComponent(login);
       try {
-        if (b.dataset.act === "rank") { const v = await api("/admin/rank", { method: "POST", body: { login, rank: $(".ar", row).value, vip: $(".av", row).checked } }); Object.assign(D.accounts.find((x) => x.login === login), v); redrawAcc(); if (login === me.login) { Object.assign(me, v); renderNav(); } toast("Плашка сохранена"); }
+        if (b.dataset.act === "rank") { const v = await api("/admin/rank", { method: "POST", body: { login, rank: $(".ar", row).value, vip: $(".av", row).checked } }); Object.assign(D.accounts.find((x) => x.login === login), v); redrawAcc(); if (login === me.login) { Object.assign(me, v); renderNav(); } toast("Донат на сайте сохранён"); }
         if (b.dataset.act === "respin") { await api(url + "/respin", { method: "POST" }); toast(`${login} может крутить снова`); }
         if (b.dataset.act === "logout") { if (!confirm(`Завершить все входы ${login}? Ему придётся войти заново.`)) return; await api(url + "/logout", { method: "POST" }); toast("Все входы завершены"); }
         if (b.dataset.act === "ban") { if (!confirm(`Удалить аккаунт ${login} и запретить его логин и почту?`)) return; await api("/admin/ban", { method: "POST", body: { login } }); D.accounts = D.accounts.filter((x) => x.login !== login); toast(`Аккаунт ${login} удалён и забанен`); run("players"); }
