@@ -171,8 +171,8 @@ const setCount = (() => {
 
 // клавиши: ЛКМ/ПКМ рисуем текстурами мыши из ресурспака
 function kbdHtml(x) { return x === "ЛКМ" ? `<kbd class="mouse">${tx("lmb")}ЛКМ</kbd>` : x === "ПКМ" ? `<kbd class="mouse">${tx("rmb")}ПКМ</kbd>` : `<kbd>${esc(x)}</kbd>`; }
-function stars(s) { return `<span class="stars" aria-label="редкость">${esc(s)}</span>`; }
-function prot(v) { return `<span class="prot" data-tip="Защита — уровень зачарования брони">${ic("shield")}${esc(v)}</span>`; }
+function stars(s) { return `<span class="stars" aria-label="редкость">${[...String(s)].map((c) => c === "⯪" ? `<i class="half">★</i>` : `<i>${esc(c)}</i>`).join("")}</span>`; }
+function prot(v, word = true) { return `<span class="prot" data-tip="Защита — уровень зачарования брони">${word ? "Защита " : ""}${esc(v)}</span>`; }
 function panIcon(p) { const P = BL.pantheons[p]; return `<span class="pan" style="--pc:${P.color}" data-tip="${esc(P.name)}">${ic(P.icon)}</span>`; }
 function godEmblem(id, size = "", plain = false) {
   const g = BL.gods[id]; const P = BL.pantheons[g.pan]; const n = TREE.nodes[id];
@@ -196,7 +196,7 @@ function nodeDetail(id) {
     body = `
       <div class="d-pic" style="background-image:url(media/${n.img}.jpg)"><span class="tier">Ступень ${n.tier}</span></div>
       <p>${esc(n.text)}</p>
-      <div class="stats3"><div>${prot(n.prot)}<small>защита</small></div><div>${stars(n.stars)}<small>редкость</small></div><div><b>${n.sets.length}</b><small>${plural(n.sets.length, "сет", "сета", "сетов")}</small></div></div>
+      <div class="stats3"><div>${prot(n.prot, false)}<small>защита</small></div><div>${stars(n.stars)}<small>редкость</small></div><div><b>${n.sets.length}</b><small>${plural(n.sets.length, "сет", "сета", "сетов")}</small></div></div>
       <div class="dl-h">Сеты по порядку</div>
       <ol class="setlist">${n.sets.map((s, i) => `<li><span class="sw" style="--c:${n.color}"></span>${esc(s)} ${s.startsWith("Броня") ? "" : "броня"}${n.swords?.[i] ? `<em>${ic("sword")} меч ${n.swords[i]} урона</em>` : ""}</li>`).join("")}</ol>
       ${n.farm ? `<div class="callout">${ic("info")}<span>${esc(n.farm)}</span></div>` : ""}
@@ -218,7 +218,7 @@ function nodeDetail(id) {
     body = `
       <div class="god-hero${P.img ? " has-img" : ""}" style="--pc:${P.color}${P.img ? `;--pimg:url(media/${P.img}_thumb.jpg)` : ""}">${godEmblem(id, "xl")}<div><div class="pname">${esc(P.name)}</div><div class="gside ${n.side}">${n.side === "weak" ? "Жёлтый путь" : "Красный путь · сильнейший"}</div></div></div>
       <p>${esc(n.text)}</p>
-      <div class="stats3"><div>${prot(n.prot)}<small>защита</small></div><div>${n.stars ? stars(n.stars) : `<b>${n.tier}</b>`}<small>${n.stars ? "редкость" : "ступень"}</small></div><div><b>IV</b><small>уровень эффекта</small></div></div>
+      <div class="stats3"><div>${prot(n.prot, false)}<small>защита</small></div><div>${n.stars ? stars(n.stars) : `<b>${n.tier}</b>`}<small>${n.stars ? "редкость" : "ступень"}</small></div><div><b>IV</b><small>уровень эффекта</small></div></div>
       <div class="dl-h">Способности</div>
       <div class="abil"><div><span class="ab-ic">${ic("shield")}</span><div><b>${esc(n.armor)}</b><small>эффект брони</small></div></div>
         <div><span class="ab-ic">${ic("sword")}</span><div><b>${esc(n.sword)}</b><small>эффект меча${n.weapon ? " · " + esc(n.weapon) : ""}</small></div></div>
@@ -381,9 +381,9 @@ function treeHtml() {
     const top = y(p) - (p.h * ROW) / 2 + 4, hh = p.h * ROW - 8;
     const color = n.color || n.hub?.color || BL.pantheons[n.pan]?.color;
     let inner = "";
-    if (n.type === "god") inner = `${godEmblem(id, "xs")}<span class="tn-name">${esc(n.name)}</span><span class="tn-meta">${ic("shield")}${n.prot}</span>`;
+    if (n.type === "god") inner = `${godEmblem(id, "xs")}<span class="tn-name">${esc(n.name)}</span><span class="tn-meta">Защита ${n.prot}</span>`;
     else if (n.type === "city") inner = `${n.img ? `<span class="tn-shot" style="background-image:url(media/${n.img}_thumb.jpg)"></span>` : ""}<span class="tn-name">${esc(n.short || n.name)}</span><span class="tn-sets"><i class="y">${setName(n.sets[0])}</i><i class="r">${setName(n.sets[1])}</i></span><span class="lvl">${roman(n.level)}</span>`;
-    else inner = `<span class="tn-img" style="background-image:url(media/${n.img}_thumb.jpg)"></span><span class="tn-name">${esc(n.name)}</span><span class="tn-meta">${ic("shield")}${esc(n.prot)} · ${esc(n.stars)}</span>`;
+    else inner = `<span class="tn-img" style="background-image:url(media/${n.img}_thumb.jpg)"></span><span class="tn-name">${esc(n.name)}</span><span class="tn-meta">Защита ${esc(n.prot)} ${stars(n.stars)}</span>`;
     return `<button class="tnode tn-${n.type} ${n.side || ""}" data-node="${id}" data-hub="${n.hub?.id || (n.type === "hub" ? n.id : "")}" style="left:${x(p.tier)}px;top:${top}px;height:${hh}px;--c:${color}">${inner}</button>`;
   }).join("");
   const lines = TREE.edges.map(([a, b, kind]) => {
@@ -1687,7 +1687,7 @@ function godCard(id, i = 0) {
     ${godSlot(id)}
     <b class="mc-name">${nameHtml}</b>
     <span class="mc-pan">${ic(P.icon)}${esc(P.name)} · ст. ${n.tier}</span>
-    <span class="mc-stats"><span class="mcs prot-mc">${ic("shield")}${n.prot}</span>${it?.sword ? `<span class="mcs dmg-mc">${tx("sword", "mcs-ic")}${esc((mmPlain(it.sword.lore.join(" ")).match(/Урон\s*([\d.]+)/) || ["", "?"])[1])}</span>` : ""}${it ? `<span class="mcs ok-mc" data-tip="Предметы уже есть на сервере">✔ в игре</span>` : `<span class="mcs wip-mc" data-tip="Предметов этого бога пока нет в ресурспаке">в работе</span>`}</span>
+    <span class="mc-stats"><span class="mcs prot-mc">Защита ${n.prot}</span>${it?.sword ? `<span class="mcs dmg-mc">${tx("sword", "mcs-ic")}${esc((mmPlain(it.sword.lore.join(" ")).match(/Урон\s*([\d.]+)/) || ["", "?"])[1])}</span>` : ""}${it ? `<span class="mcs ok-mc" data-tip="Предметы уже есть на сервере">✔ в игре</span>` : `<span class="mcs wip-mc" data-tip="Предметов этого бога пока нет в ресурспаке">в работе</span>`}</span>
     <span class="mc-ab"><span><i style="color:#FF7A2E">✦</i> ${esc(g.armor)}</span><span><i style="color:#FFC66B">⚔</i> ${esc(it?.sword ? mmPlain(it.sword.dn) : g.weapon || g.sword)}</span></span>
   </button>`;
 }
