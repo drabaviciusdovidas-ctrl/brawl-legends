@@ -1682,7 +1682,7 @@ function godCard(id, i = 0) {
   const g = BL.gods[id]; const n = TREE.nodes[id]; const P = BL.pantheons[g.pan]; const it = godItems(id);
   const gm = it?.chest?.dn.match(/<gradient:([^>]+)>/); const nameHtml = gm ? mmHtml(`<!i><gradient:${gm[1]}><b>${g.name}</b></gradient>`, { color: "#fff", italic: false }) : esc(g.name);
   return `<button class="mc-card gcard pop ${n.side}" data-node="${id}" data-tipgod="${id}" data-pan="${g.pan}" data-side="${n.side}" style="--pc:${P.color};--d:${i * 30}ms">
-    <span class="mc-side ${n.side}">${n.side === "weak" ? "жёлтый путь" : "красный путь"}</span>
+    <span class="mc-side ${n.side}">${n.side === "weak" ? "жёлтый" : "красный"}<i> путь</i></span>
     ${godSlot(id)}
     <b class="mc-name">${nameHtml}</b>
     <span class="mc-pan">${ic(P.icon)}<span>${esc(P.name)}</span></span>
