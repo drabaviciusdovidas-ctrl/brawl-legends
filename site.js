@@ -48,14 +48,21 @@ const I = {
   sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
-/* Векторные (SVG) версии: чёткие на любом масштабе и Retina/4K. Остальное — пиксель-арт текстуры игры. */
-const TX_VEC = { logo_big: "logo.svg", logo_small: "logo.svg", goldcoin: "tx/goldcoin.svg", gravicoin: "tx/gravicoin.svg", starcoin: "tx/starcoin.svg", stardrop: "tx/stardrop.svg", trophy: "tx/trophy.svg" };
-const tx = (n, cls = "", alt = "") => TX_VEC[n]
-  ? `<img class="tx vec ${cls}" src="${TX_VEC[n]}" alt="${alt}" loading="lazy" draggable="false">`
-  : `<img class="tx ${cls}" src="tx/${n}.png" alt="${alt}" loading="lazy" draggable="false">`;
-/* Плашка привилегии: живой текст + CSS-градиент вместо пиксельной картинки tag_*.png */
-const rtag = (r, cls = "") => `<span class="rtag ${cls}" style="--rc:${r.color}">${esc(r.name)}</span>`;
-const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ""}</svg>`;
+/* Все иконки — текстуры из ресурспака сервера. TX_V меняем при замене картинок, чтобы браузер взял новые. */
+const TX_V = 3;
+const txUrl = (n) => `tx/${n}.png?v=${TX_V}`;
+const tx = (n, cls = "", alt = "") => n === "logo_big" || n === "logo_small"
+  ? `<img class="tx vec ${cls}" src="logo.svg" alt="${alt}" loading="lazy" draggable="false">`
+  : `<img class="tx ${cls}" src="${txUrl(n)}" alt="${alt}" loading="lazy" draggable="false">`;
+/* Плашки привилегий и ролей — те же картинки, что в чате и табе сервера. */
+const tagImg = (file, name, cls = "") => `<img class="stag ${cls}" src="${txUrl(file)}" alt="${esc(name)}" data-tip="${esc(name)}" draggable="false">`;
+const RANK_TAGS = ["rare", "superrare", "epic", "mythic", "legendary", "chromatic", "ulegendary", "aid"];
+const rtag = (r, cls = "") => RANK_TAGS.includes(r.id) ? tagImg("rk_" + r.id, r.name, cls) : `<span class="rtag ${cls}" style="--rc:${r.color}">${esc(r.name)}</span>`;
+/* Привилегия и VIP рядом с ником: только вид, прав не даёт. */
+const rankTags = (a, empty = false) => { const r = a?.rank && BL.ranks.find((x) => x.id === a.rank); return (r ? tagImg("rk_" + r.id, r.name) : empty && !a?.role && !a?.vip ? tagImg("rl_player", "Бравлер") : "") + (a?.vip ? tagImg("rk_vip", "VIP") : ""); };
+/* Значки по смыслу берём с сервера; стрелки, крестики и «скопировать» остаются простыми линиями. */
+const IC_TX = { shield: "g_armor", bolt: "ic_powerpoint", crown: "ic_m_pin_crown", safe: "ic_mode_hh", case: "ic_m_pin_case", user: "g_basics", gem: "ic_mode_gg", sparkle: "ic_s_stardrop", warn: "g_quests", info: "g_mystery", coin: "goldcoin", route: "g_pin", tree: "g_pin", book: "ic_u_guide", sword: "ic_m_pin_sword", swords: "ic_mode_vb", star: "ic_mode_bo", heart: "ic_v_heart", check: "check", key: "box_small", target: "ic_mode_hz", gift: "ic_s_stardrop" };
+const ic = (n, cls = "") => IC_TX[n] ? `<img class="i ${cls}" src="${txUrl(IC_TX[n])}" alt="" draggable="false">` : `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ""}</svg>`;
 
 /* =====================  Утилиты  ===================== */
 let token = load("token");
@@ -63,7 +70,7 @@ let me = null;
 let serversCache = null;
 const ROLES = { owner: "Создатель", tadmin: "Тех. админ", curator: "Куратор", admin: "Админ", stbuilder: "Ст. билдер", builder: "Билдер", stmoder: "Ст. модератор", moder: "Модератор", sthelper: "Ст. хелпер", helper: "Хелпер" };
 const ROLE_ICON = { owner: "♛", tadmin: "⚙", curator: "◆", admin: "★", stbuilder: "⚒", builder: "⚒", stmoder: "✦", moder: "✦", sthelper: "✚", helper: "✚" };
-const roleBadge = (r, cls = "") => r && ROLES[r] ? `<span class="role-badge r-${r} ${cls}">${ROLE_ICON[r] || "✦"} ${ROLES[r]}</span>` : "";
+const roleBadge = (r, cls = "") => r && ROLES[r] ? tagImg("rl_" + r, ROLES[r], cls) : "";
 const isStaffAdmin = () => me && ["owner", "tadmin", "curator", "admin"].includes(me.role);
 
 function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -252,11 +259,22 @@ function renderNav() {
   const right = $("#navRight");
   if (me) {
     const av = me.minecraft ? `<img src="${head(me.minecraft.uuid, 30)}" alt="">` : `<img src="logo.png" alt="">`;
-    right.innerHTML = `${isStaffAdmin() ? `<a class="btn sm admin-btn" href="#/admin">${ic("shield")}Админка</a>` : ""}<a class="chip-user${me.role ? " staff r-" + me.role : ""}" href="#/cabinet">${av}<span>${esc(me.login)}</span>${me.role ? `<i class="chip-role r-${me.role}">${esc(ROLES[me.role] || "")}</i>` : ""}</a>`;
+    right.innerHTML = `${isStaffAdmin() ? `<a class="btn sm admin-btn" href="#/admin" title="Админка">${ic("shield")}<span>Админка</span></a>` : ""}<a class="chip-user${me.role ? " staff r-" + me.role : ""}" href="#/cabinet">${av}<span>${esc(me.login)}</span><i class="chip-tags">${roleBadge(me.role)}${rankTags(me, true)}</i></a>`;
   } else {
     right.innerHTML = `<a class="btn ghost sm" href="#/login">Войти</a><a class="btn sm" href="#/register">Регистрация</a>`;
   }
 }
+
+/* =====================  Полоса объявления (Админка → Сайт)  ===================== */
+function siteBar(b) {
+  $(".sitebar")?.remove();
+  if (!b?.on || !b.text || (b.until && b.until * 1000 < Date.now()) || load("barHide") === String(b.id)) return;
+  const el = document.createElement("div"); el.className = "sitebar " + (["event", "warn"].includes(b.kind) ? b.kind : "");
+  el.innerHTML = `<span>${esc(b.text)}</span>${/^https?:\/\//.test(b.url || "") ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">Подробнее</a>` : ""}<button type="button" aria-label="Скрыть">×</button>`;
+  $("button", el).onclick = () => { save("barHide", b.id); el.remove(); };
+  document.querySelector("main").before(el);
+}
+api("/site").then((v) => siteBar(v.banner)).catch(() => {});
 
 /* =====================  Соцсети  ===================== */
 const SOCIAL_ICONS = {
@@ -294,8 +312,7 @@ function featCard(f, i = 0) {
   return `<a class="card feat pop lift" href="${f.href || "#/guide"}" style="--d:${i * 40}ms"><div class="ico ${f.tx ? "has-tx" : ""}" style="--c:${f.color}">${f.tx ? tx(f.tx) : ic(f.icon)}</div><div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><span class="more">Подробнее ${ic("arrow")}</span></div></a>`;
 }
 
-const MODE_TX = { gg: "gg", nk: "nk", hh: "hh", hz: "hz", shd: "shd", shd2: "shd", bb: "bb" };
-const modeIc = (m) => (MODE_TX[m.cmd] ? tx("ic_mode_" + MODE_TX[m.cmd], "mode-tx") : ic(m.icon));
+const modeIc = (m) => tx("ic_mode_" + m.tx, "mode-tx");
 const CAT_TX = { team: "ic_mode_gg", ball: "ic_mode_bb", sd: "ic_mode_shd" };
 const FAQ_TX = ["ic_m_gamepad", "ic_u_guide", "g_armor", "titul", "ic_powerpoint", "ic_mode_nk", "ic_v_heart", "g_pin", "ic_m_pin_case", "ic_v_radio", "ic_m_mystery"];
 const tagName = { update: "Обновление", event: "Событие", fix: "Исправление" };
@@ -308,7 +325,7 @@ const skeleton = (k = 3) => Array.from({ length: k }, () => `<div class="card sk
 function sectionHead(title, sub, action = "", icon = "") {
   return `<div class="section-h"><div><h2 class="st">${icon ? tx(icon, "sh-tx") : ""}${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}</div>${action}</div>`;
 }
-const HERO_TX = { tree: "g_pin", crown: "god_thor_chestplate", book: "g_quests", swords: "g_modes", star: "ic_s_donate", donate: "ic_s_donate", guide: "ic_u_guide", gift: "s_stardrop", info: "ic_u_quests", sparkle: "g_mystery", map: "g_pin" };
+const HERO_TX = { tree: "g_pin", crown: "arm_10", book: "g_quests", swords: "trophy", star: "ic_s_donate", donate: "ic_s_donate", guide: "ic_u_guide", gift: "s_stardrop", info: "ic_u_quests", sparkle: "g_mystery", map: "g_pin" };
 function pageHero(kicker, title, text, icon, color = "#ffc93c") {
   const t = HERO_TX[icon];
   return `<section class="phero" style="--pc:${color}"><div class="phero-coins">${tx("goldcoin")}${tx("starcoin")}${tx("gravicoin")}${tx("stardrop")}</div><div class="wrap phero-in">
@@ -497,13 +514,7 @@ const pages = {
       </div>
     </div></section>
     <section class="section" style="padding-top:0"><div class="wrap">
-      ${sectionHead("Как растёт броня", "Цифры, которые важно знать")}
-      <div class="grid g4">
-        <div class="card fact pop"><b class="big-n">${ic("shield")}2 → 40</b><p>Защита от первого сета Бравл Тауна до бога. С 6-й ступени растёт быстрее.</p></div>
-        <div class="card fact pop"><b class="big-n">2+</b><p>На каждой ступени минимум два сета брони и два меча. У бога — один сет и один меч.</p></div>
-        <div class="card fact pop"><b class="big-n">I → IV</b><p>Эффект ветки: города дают I, II, III, сет бога — IV и ульту.</p></div>
-        <div class="card fact pop"><b class="big-n">35 / 40</b><p>Защита богов: жёлтый путь — 35, красный — 40. Красный путь на ступень длиннее.</p></div>
-      </div>
+      ${sectionHead("Как растёт броня", "Защита полного сета на каждой ступени", "", "g_armor")}
       ${protChart()}
     </div></section>`;
     const sc = $("#treeScroll"); enableDragScroll(sc);
@@ -591,8 +602,8 @@ const pages = {
             ["ic_m_pin_mine", "Шахта", "Добудь 48 гемов и 16 кристаллов"],
             ["ic_m_bank", "Банк", "Шелли обменяет ресурсы на голдкоины"],
             ["ic_s_pickaxe", "Кирка", "Старая сломается, новую продаёт Динамайк"],
-            ["g_armor", "Броня", "Накопи ещё и купи первую броню у Булла"],
-            ["ic_mode_hz", "Адский город", "Собери сет Бравл Тауна и отправляйся дальше"],
+            ["arm_1", "Броня", "Накопи ещё и купи первую броню у Булла"],
+            ["arm_2", "Адский город", "Собери сет Бравл Тауна и отправляйся дальше"],
           ].map(([t, b, s], i) => `<div class="gp"><span class="gp-n">${i + 1}</span><span class="gp-ic">${tx(t)}</span><div><b>${b}</b><small>${esc(s)}</small></div></div>`).join("")}</div>
           <div class="callout advice">${ic("sparkle")}<span><b>Не беги обратно пешком.</b> ${cmd("/spawn")} сразу вернёт тебя в центр города.</span></div>
         </section>
@@ -601,7 +612,7 @@ const pages = {
           <div class="g-tiles">
             ${tile("ic_m_pin_mine", "Шахта", "Копай гемы и кристаллы, меняй их в банке у Шелли")}
             ${tile("ic_u_quests", "Квесты", `Бравлеры в 12 городах платят от 800 до 7000 голдкоинов за задание. Список: ${cmd("/quests")}. За раз можно взять одно`)}
-            ${tile("s_hook", "Рыбалка", "Клюнуло: кликай ЛКМ и держи крючок в зоне рыбы. На «РЫВОК!» не кликай, леска лопнет")}
+            ${tile("rod", "Рыбалка", "Клюнуло: кликай ЛКМ и держи крючок в зоне рыбы. На «РЫВОК!» не кликай, леска лопнет")}
             ${tile("ic_mode_bb", "Режимы", "Очки за победы и голы. Трое лучших за день получают 1000, 600 и 300 голдкоинов и старкоины")}
             ${tile("s_stardrop", "Подарок дня", `${cmd("/подарки")} каждый день, на 7-й день Мегаящик. Пропуск серию не сбрасывает`)}
             ${tile("ic_casino_chip", "Рулетка", `Раз в сутки бесплатно на этом сайте, в разделе <a href="#/rewards?wheel">Награды</a>`)}
@@ -681,16 +692,22 @@ const pages = {
 
 
   modes() {
-    view.innerHTML = `${pageHero("Мини-игры", "Режимы Brawl", "Режимы Brawl Stars прямо на сервере: заходи через меню режимов и зарабатывай трофеи.", "swords", "#ff4d5e")}
+    const live = BL.modes.filter((m) => m.cmd), soon = BL.modes.filter((m) => !m.cmd);
+    view.innerHTML = `${pageHero("Мини-игры", "Режимы Brawl", "Режимы Brawl Stars прямо на сервере. Заходи через меню режимов и зарабатывай кубки.", "swords", "#ff4d5e")}
     <section class="section"><div class="wrap">
-      <div class="callout warn">${ic("warn")}<span>Вышел посреди матча — бан на режимы на <b>15 минут</b>. Доиграй, даже если проигрываешь.</span></div>
-      ${(BL.modeCats || [{ id: "", name: "" }]).map((cat) => { const list = BL.modes.filter((m) => !cat.id || m.cat === cat.id).sort((x, y) => (x.soon ? 1 : 0) - (y.soon ? 1 : 0)); return list.length ? `<div class="mode-cat" style="--c:${cat.color}"><span class="mi">${CAT_TX[cat.id] ? tx(CAT_TX[cat.id], "mode-tx") : ic(cat.icon)}</span><div><h2>${esc(cat.name)}</h2><small>${esc(cat.sub)}</small></div><span class="mode-cnt">${list.filter((m) => m.cmd).length} из ${list.length} на сервере</span></div><div class="grid g3 modes">${list.map((m, i) => `<div class="card mode pop lift" style="--c:${m.color};--d:${i * 50}ms">
-        <div class="mode-top"><span class="mi">${modeIc(m)}</span><span class="mode-pl">${ic("user")}${esc(m.players)}</span></div>
-        <h3>${esc(m.name)}</h3><div class="en">${esc(m.en)}</div>${m.cmd ? `<button class="mode-cmd" data-copy="/${m.cmd} join" data-tip="Нажми, чтобы скопировать">/${m.cmd} join</button>` : `<span class="mode-soon">скоро на сервере</span>`}<p>${esc(m.text)}</p>
-        <div class="mode-tip">${ic("sparkle")}<span>${esc(m.tip)}</span></div></div>`).join("")}</div>` : ""; }).join("")}
-      <div class="card trophy pop"><span class="tr-ic tx-ic">${tx("trophy")}</span><div><b>Кубки и Путь к славе</b><p class="muted">За победы в режимах начисляются кубки (<kbd class="cmd">/trophy</kbd>), за них — награды в Пути к славе (<kbd class="cmd">/путь-славы</kbd>). Собери друзей в команду — <kbd class="cmd">/team</kbd>. Выйти из очереди — <kbd class="cmd">/режим leave</kbd>.</p></div></div>
+      <div class="md-bar"><div class="seg md-seg" role="tablist"><button type="button" class="on" data-mc="">Все</button>${BL.modeCats.filter((c) => live.some((m) => m.cat === c.id)).map((c) => `<button type="button" data-mc="${c.id}">${esc(c.name)}</button>`).join("")}</div>
+        <p class="md-warn">${ic("warn")}<span>Выйдешь посреди матча — бан на режимы на <b>15 минут</b></span></p></div>
+      <div class="md-grid">${live.map((m, i) => `<article class="md pop" data-cat="${m.cat}" style="--c:${m.tile};--d:${i * 45}ms">
+        <div class="md-art">${tx("ic_mode_" + m.tx, "md-bg")}${tx("ic_mode_" + m.tx, "md-ic")}<span class="md-pl">${esc(m.players)}</span></div>
+        <div class="md-b"><h3>${esc(m.name)}</h3><p>${esc(m.text)}</p><p class="md-tip"><b>Совет:</b> ${esc(m.tip)}</p>
+          <button class="md-join" data-copy="/${m.cmd} join" data-tip="Нажми, чтобы скопировать"><code>/${m.cmd} join</code>${ic("copy")}</button></div></article>`).join("")}</div>
+      <h2 class="md-h st">Скоро на сервере</h2>
+      <div class="md-soon">${soon.map((m, i) => `<div class="mds pop" style="--c:${m.tile};--d:${i * 45}ms" data-tip="${esc(m.text)}">${tx("ic_mode_" + m.tx)}<b>${esc(m.name)}</b><small>${esc(m.players)}</small></div>`).join("")}</div>
+      <div class="md-cup pop">${tx("trophy")}<div><h3 class="st">Кубки и Путь к славе</h3><p>За победы дают кубки, а за кубки открываются награды.</p></div>
+        <div class="md-cmds">${[["/trophy", "мои кубки"], ["/путь-славы", "награды"], ["/team", "собрать команду"], ["/режим leave", "выйти из очереди"]].map(([c, d]) => `<button data-copy="${c}"><code>${c}</code><small>${d}</small></button>`).join("")}</div></div>
     </div></section>`;
-    $$(".mode-cmd").forEach((b) => (b.onclick = () => copyText(b.dataset.copy, "Скопировано: " + b.dataset.copy)));
+    $$("[data-copy]", view).forEach((b) => (b.onclick = () => copyText(b.dataset.copy, "Скопировано: " + b.dataset.copy)));
+    $$(".md-seg button").forEach((b) => (b.onclick = () => { $$(".md-seg button").forEach((x) => x.classList.toggle("on", x === b)); $$(".md").forEach((c) => (c.hidden = b.dataset.mc && c.dataset.cat !== b.dataset.mc)); }));
   },
 
   // Старые ссылки (#/ranks стоит и в меню /donate на сервере) ведут в «Донат».
@@ -700,15 +717,15 @@ const pages = {
     const all = BL.ranks, q = location.hash.split("?")[1];
     const VIP_TX = ["ic_m_pin_crown", "ic_v_radio", "clock", "ic_u_quests", "ic_v_horse_chat", "ic_m_gamepad"];
     const rub = (c) => Math.ceil(c / COINS.per_rub);
-    const jump = [["ranks", "Привилегии", "ic_s_stardrop", `от ${all[0].price}₽`], ["vip", "VIP", "ic_m_pin_crown", `от ${BL.vip.week}₽`], ["coins", "Старкоины", "starcoin", "1₽ = 2"], ["shop", "Магазин", "ic_s_hyper", "за старкоины"]];
+    const jump = [["ranks", "Привилегии", "ic_s_stardrop", `от ${all[0].price}₽`], ["vip", "VIP", "ic_m_pin_crown", `от ${BL.vip.week}₽`], ["coins", "Старкоины", "starcoin", "1₽ = 2"], ["cases", "Кейсы", "box_mega", `от ${Math.min(...BL.cases.map((c) => c.price))}₽`], ["shop", "Магазин", "ic_s_hyper", "за старкоины"]];
     const item = (c, [t, n, who, text, cd, own]) => { const p = own || c.price; return `<div class="si" style="--c:${c.color}"><span class="si-ic">${tx(t)}</span><div class="si-b"><b>${esc(n)}</b>${who ? `<em>${esc(who)}</em>` : ""}<small>${esc(text)}</small></div><div class="si-f"><span class="si-p">${tx("starcoin")}${p}</span><span class="si-r">≈ ${rub(p)}₽</span>${cd ? `<span class="si-cd" data-tip="Перезарядка">${tx("clock")}${cd} с</span>` : ""}</div></div>`; };
-    view.innerHTML = `<section class="don-hero"><div class="don-float" aria-hidden="true">${["ic_h_perl", "ic_p_berserk", "ic_g_leon", "ic_s_stardrop", "ic_b_hyper", "ic_h_bull", "ic_p_bee", "ic_g_spike"].map((t) => tx(t)).join("")}</div>
+    view.innerHTML = `<section class="don-hero"><div class="don-float" aria-hidden="true">${["ic_h_perl", "ic_p_berserk", "ic_g_leon", "ic_s_stardrop", "ic_b_hyper", "box_mega", "box_ultra", "ic_g_spike"].map((t) => tx(t)).join("")}</div>
       <div class="wrap don-in"><div class="don-t"><span class="kicker">Поддержать сервер</span><h1 class="st">Донат</h1><p>Привилегии, VIP и старкоины. Покупка приходит на твой ник сама, даже если ты не в игре.</p></div>
       <nav class="don-nav">${jump.map(([id, n, t, s]) => `<button type="button" data-jump="${id}">${tx(t)}<b>${n}</b><small>${s}</small></button>`).join("")}</nav></div></section>
 
     <section class="section" id="d-ranks"><div class="wrap">
       ${sectionHead("Привилегии", "Каждая следующая включает всё из предыдущих", "", "ic_s_stardrop")}
-      <div class="rank-ladder don-ranks">${all.map((r, i) => `<div class="card rank pop lift rk-${r.id} ${r.top ? "top" : ""}" style="--rc:${r.color};--d:${i * 40}ms">
+      <div class="rank-ladder don-ranks">${all.filter((r) => !r.off).map((r, i) => `<div class="card rank pop lift rk-${r.id} ${r.top ? "top" : ""}" style="--rc:${r.color};--d:${i * 40}ms">
         <div class="rk-head"><span class="rk-star s${i}">${tx("ic_s_stardrop")}</span>${rtag(r, "rk-tagbig")}<div class="rk-price"><b>${r.price}</b>₽</div></div>
         <div class="rk-store"><span data-tip="Строк в рюкзаке /backpack">${ic("case")}${r.backpack}</span>${r.ender ? `<span data-tip="Рядов в эндер-сундуке /ec">${ic("safe")}${r.ender}</span>` : ""}<span data-tip="Новых возможностей">${ic("bolt")}${r.perks.length}</span></div>
         <ul>${r.perks.map(([c, d]) => `<li><code>${esc(c)}</code><span>${esc(d)}</span></li>`).join("")}${i ? `<li class="inh">+ всё из «${esc(all[i - 1].name)}»</li>` : ""}</ul>
@@ -720,6 +737,11 @@ const pages = {
       <div class="card don-vip pop"><div class="dv-perks">${BL.vip.perks.map((t, i) => `<div class="dv-p"><span>${tx(VIP_TX[i % VIP_TX.length])}</span>${esc(t)}</div>`).join("")}</div>
         <div class="dv-buy"><button class="dv-plan" data-buy="vip7"><small>7 дней</small><b>${BL.vip.week}₽</b><span>Купить</span></button><button class="dv-plan best" data-buy="vip30"><i>Выгоднее</i><small>30 дней</small><b>${BL.vip.month}₽</b><span>Купить</span></button></div></div>
       <p class="don-note">Повторная покупка продлевает срок.</p>
+    </div></section>
+
+    <section class="section" id="d-cases"><div class="wrap">
+      ${sectionHead("Кейсы", "Ключ приходит на твой ник, а открываешь кейс на сервере", "", "box_mega")}
+      <div class="cs-grid">${BL.cases.filter((c) => !c.off).map(caseCard).join("")}</div>
     </div></section>
 
     <section class="section" id="d-coins"><div class="wrap">
@@ -741,6 +763,8 @@ const pages = {
       <div class="don-steps">${[["ic_m_pin_shop", "Нажми «Купить»", "у привилегии, VIP или старкоинов"], ["ic_m_gamepad", "Впиши свой ник", "или ник друга, если это подарок"], ["ic_u_coins", "Выбери оплату", "покажем все способы, которые сейчас работают"], ["ic_s_stardrop", "Получи покупку", "она придёт сама, иногда нужно перезайти"]].map(([t, h, p], i) => `<div class="card dst pop"><span class="dst-n">${i + 1}</span>${tx(t)}<b>${h}</b><small>${p}</small></div>`).join("")}</div>
     </div></section>`;
     coinBox();
+    $$(".cs").forEach((el) => { const c = BL.cases.find((x) => x.id === el.dataset.case); const set = (n) => { $$(".cs-q button", el).forEach((b) => b.classList.toggle("on", +b.dataset.n === n)); const b = $(".cs-buy", el); b.dataset.buy = n > 1 ? `${c.id}-x${n}` : c.id; b.textContent = `Купить за ${c.price * n}₽`; }; $$(".cs-q button", el).forEach((b) => (b.onclick = () => set(+b.dataset.n))); });
+    livePrices("donate");
     const toSec = (id, smooth = true) => $("#d-" + id)?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
     $$("[data-jump]").forEach((b) => (b.onclick = () => toSec(b.dataset.jump)));
     $$(".ds-tabs button").forEach((b) => (b.onclick = () => { $$(".ds-tabs button").forEach((x) => x.classList.toggle("on", x === b)); $$(".ds-pane").forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.cat)); }));
@@ -755,8 +779,8 @@ const pages = {
       ${sectionHead("Подарки дня", "<kbd class='cmd'>/подарки</kbd> · <kbd class='cmd'>/gifts</kbd> · <kbd class='cmd'>/daily</kbd>", "", "s_stardrop")}
       <div class="card gift-board pop"><div class="gift-row big">${BL.gifts.map((g, i) => giftCard(g, i)).join("")}</div>
         <div class="gift-rules"><span>${ic("check")}Один подарок в календарный день</span><span>${ic("check")}Пропуск не сжигает серию</span><span>${ic("check")}После 7-го дня — по кругу</span></div></div>
-      <div id="wheel">${sectionHead("Рулетка", "Одно вращение каждые 24 часа, бесплатно", "", "ic_casino_chip")}</div>
-      <div class="card wheel-card pop" id="wheelBox"><p class="muted">Загружаем рулетку…</p></div>
+      <div id="wheel">${sectionHead("Рулетка", "Одно вращение каждые 24 часа, бесплатно", "", "box_small")}</div>
+      <div class="reel-card pop" id="wheelBox"><p class="muted">Загружаем рулетку…</p></div>
     </div></section>`;
     if (q === "wheel") setTimeout(() => $("#wheel")?.scrollIntoView({ block: "start" }), 30);
     mountWheel($("#wheelBox"));
@@ -850,7 +874,7 @@ const pages = {
       <aside class="card profile pop">
         <div class="pf-bg"></div>
         <img class="skin" id="pfSkin" src="${mc ? `https://mc-heads.net/body/${mc.uuid}/120` : "logo.png"}" alt="">
-        <h3 style="font-size:24px">${esc(me.login)}</h3>${roleBadge(me.role, "pf-role")}
+        <h3 style="font-size:24px">${esc(me.login)}</h3><div class="pf-tags">${roleBadge(me.role)}${rankTags(me, true)}</div>
         <span class="pf-badge ok">${ic("user")}Ник в игре: ${esc(me.game_name || me.login)}</span>
         <div class="kv">
           <div><span>Почта</span><b>${esc(me.email)}</b></div>
@@ -898,7 +922,7 @@ const pages = {
       view.innerHTML = `<section class="section"><div class="wrap narrow"><div class="card empty-st">${ic("shield")}Админка доступна только команде проекта.</div></div></section>`;
       return;
     }
-    view.innerHTML = `${pageHero(ROLES[me.role], "Админка", "Управление сайтом и лаунчером: новости, команда проекта и аккаунты игроков.", "shield", me.role === "owner" ? "#ff5d73" : "#ffc93c")}
+    view.innerHTML = `${pageHero(ROLES[me.role], "Админка", "Игроки, заказы, цены, рулетка, новости и лаунчер в одном месте.", "shield", me.role === "owner" ? "#ff5d73" : "#ffc93c")}
     <section class="section"><div class="wrap" id="adm">${skeleton(3)}</div></section>`;
     let D;
     try { D = await api("/admin/overview"); } catch (ex) { $("#adm").innerHTML = `<div class="card empty-st">${ic("warn")}${esc(ex.message)}</div>`; return; }
@@ -916,31 +940,17 @@ const pages = {
         <textarea class="an-text" rows="3" placeholder="Текст новости" maxlength="2000">${esc(n.text)}</textarea>
         <div class="adm-news-act"><button class="btn ghost sm" data-up="${i}" ${i === 0 ? "disabled" : ""}>↑</button><button class="btn ghost sm" data-down="${i}" ${i === news.length - 1 ? "disabled" : ""}>↓</button><button class="btn ghost sm danger" data-del="${i}">Удалить</button></div>
       </div>`).join("") || `<p class="muted">Новостей нет — добавь первую.</p>`;
-    $("#adm").innerHTML = `
-      <div class="grid g3 adm-stats">
-        <div class="card pop"><b class="big">${D.stats.accounts}</b><span class="muted">аккаунтов</span></div>
-        <div class="card pop"><b class="big">${D.stats.linked}</b><span class="muted">играли через лаунчер</span></div>
-        <div class="card pop"><b class="big">${D.staff.length}</b><span class="muted">в команде</span></div>
-      </div>
-      <div class="grid g2" style="margin-top:16px;align-items:start">
-        <div class="card pop"><h3 class="ch">${ic("sparkle")}Новости <small class="muted">сайт + лаунчер</small></h3>
-          <div id="anList">${newsHtml()}</div>
-          <div class="adm-row"><button class="btn ghost" id="anAdd">${ic("sparkle")}Добавить новость</button><button class="btn blue" id="anSave">Сохранить новости</button></div>
-          <div class="form-error" id="anErr" hidden></div>
-        </div>
-        <div class="grid" style="align-content:start">
-          <div class="card pop"><h3 class="ch">${ic("shield")}Команда проекта</h3>
-            <div id="stList">${staffHtml(D.staff)}</div>
-            <form class="adm-row" id="stForm"><input id="stNick" placeholder="Ник игрока" maxlength="32"><select id="stRole">${["helper", "sthelper", "moder", "stmoder", "builder", "stbuilder", "admin", "curator", "tadmin", "owner"].map((k) => `<option value="${k}">${ROLES[k]}</option>`).join("")}</select><button class="btn blue sm">Назначить</button></form><div class="form-error" id="stErr" hidden></div>
-            ${owner ? "" : `<p class="hint">Роль того, кто не ниже тебя по званию, меняет только Создатель.</p>`}
-          </div>
-          <div class="card pop"><h3 class="ch">${ic("user")}Аккаунты <small class="muted">${D.accounts.length}</small></h3>
-            <input id="accQ" placeholder="Поиск по нику" style="width:100%;margin-bottom:10px">
-            <div class="adm-acc" id="accList"></div>
-          </div>
-        </div>
-      </div>
-      <div class="card pop" style="margin-top:16px"><h3 class="ch">${ic("sparkle")}Промокоды <small class="muted">награды в игре и скидки в магазине</small></h3>
+    const TABS = [["home", "Обзор", "trophy"], ["players", "Игроки", "g_basics"], ["orders", "Заказы", "goldcoin"], ["shop", "Цены", "s_shop"], ["wheel", "Рулетка", "box_small"], ["promo", "Промокоды", "titul"], ["game", "Сервер", "ic_m_gamepad"], ["news", "Новости", "ic_u_quests"], ["site", "Сайт", "g_quests"], ["launcher", "Лаунчер", "ic_powerpoint"], ["staff", "Команда", "g_armor"], ["log", "Журнал", "ic_u_guide"]];
+    const pane = (id, html) => `<div class="ap" data-ap="${id}" hidden>${html}</div>`;
+    $("#adm").innerHTML = `<div class="adm-wrap"><nav class="adm-tabs" aria-label="Разделы админки">${TABS.map(([id, n, t]) => `<button type="button" data-at="${id}">${tx(t)}<span>${n}</span></button>`).join("")}</nav><div class="adm-main">
+      ${pane("home", `<div id="stBox">${skeleton(2)}</div>`)}
+      ${pane("players", `<div class="card"><h3 class="ch">${ic("user")}Аккаунты <small class="muted">${D.accounts.length}</small></h3>
+        <div class="adm-row"><input id="accQ" placeholder="Поиск по логину, игровому нику или Minecraft" style="flex:1"><select id="accF"><option value="">Все</option><option value="rank">С привилегией</option><option value="staff">Команда</option><option value="new">Новые за 7 дней</option></select><button type="button" class="btn ghost sm" id="accCsv">Скачать список</button></div>
+        <div class="adm-acc tall" id="accList"></div></div><div class="card" style="margin-top:16px"><h3 class="ch">${ic("warn")}Баны</h3><div class="adm-acc" id="banList"></div></div>`)}
+      ${pane("orders", `<div class="card"><h3 class="ch">${tx("goldcoin", "ch-tx")}Заказы</h3><div class="adm-row"><input id="orQ" placeholder="Ник, номер заказа или товар" style="flex:1"><select id="orF"><option value="">Все</option><option value="paid">Ждут выдачи</option><option value="delivered">Выданы</option><option value="created">Не оплачены</option><option value="canceled">Отменены</option><option value="demo_paid">Тестовые</option></select><button type="button" class="btn ghost sm" id="orCsv">Скачать таблицу</button></div><div class="adm-acc tall" id="orList"></div></div>`)}
+      ${pane("shop", `<div class="card"><h3 class="ch">${tx("s_shop", "ch-tx")}Цены в магазине</h3><p class="hint">Меняются на сайте сразу. Снятый с продажи товар исчезает со страницы, но оплаченные заказы всё равно выдаются.</p><div id="pcBox"></div></div>`)}
+      ${pane("wheel", `<div class="card"><h3 class="ch">${tx("box_small", "ch-tx")}Призы рулетки</h3><div id="whBox"></div></div>`)}
+      ${pane("promo", `<div class="card pop"><h3 class="ch">${ic("sparkle")}Промокоды <small class="muted">награды в игре и скидки в магазине</small></h3>
         <form id="prForm">
           <div class="adm-row"><input id="prCode" placeholder="КОД" maxlength="24" style="text-transform:uppercase">
             <select id="prKind"><option value="reward">Награда в игре</option><option value="discount">Скидка в магазине</option></select>
@@ -961,25 +971,125 @@ const pages = {
         </form>
         <div id="prList" class="adm-acc" style="margin-top:12px">${skeleton(1)}</div>
         <p class="hint">Награду игрок получает в игре командой <code>/promo КОД</code> (один раз на игрока). Скидку вводят при покупке в магазине сайта.</p>
-      </div>
-      <div class="card pop" style="margin-top:16px"><h3 class="ch">${ic("bolt")}Лаунчер <small class="muted">тексты, объявление и свои окна — лаунчер подхватит при запуске</small></h3>
+      </div>`)}
+      ${pane("game", `<div class="card"><h3 class="ch">${ic("sparkle")}Выдать игроку</h3><form id="gvForm"><div class="adm-row"><input id="gvNick" placeholder="Ник" maxlength="16"><select id="gvWhat"><option value="coins">Голдкоины</option><option value="stars">Старкоины</option><option value="vip">VIP, дней</option>${BL.cases.map((c) => `<option value="${c.id.slice(5)}">Ключ: ${esc(c.name)}</option>`).join("")}</select><input id="gvN" type="number" min="1" value="1" style="max-width:120px"><button class="btn blue">Выдать</button></div><div class="form-error" id="gvErr" hidden></div></form><p class="hint">За раз: до 100 000 голдкоинов, 10 000 старкоинов, 90 дней VIP или 20 ключей. Каждая выдача видна в журнале.</p></div>
+        <div class="card" style="margin-top:16px"><h3 class="ch">${ic("warn")}Объявление в чат сервера</h3><form id="sayForm"><div class="adm-row"><input id="sayText" maxlength="200" placeholder="Например: через 10 минут начнётся ивент в Бравлеции" style="flex:1"><button class="btn blue">Отправить</button></div><div class="form-error" id="sayErr" hidden></div></form></div>`)}
+      ${pane("news", `<div class="card pop"><h3 class="ch">${ic("sparkle")}Новости <small class="muted">сайт + лаунчер</small></h3>
+          <div id="anList">${newsHtml()}</div>
+          <div class="adm-row"><button class="btn ghost" id="anAdd">${ic("sparkle")}Добавить новость</button><button class="btn blue" id="anSave">Сохранить новости</button></div>
+          <div class="form-error" id="anErr" hidden></div>
+        </div>`)}
+      ${pane("site", `<div class="card"><h3 class="ch">${ic("warn")}Полоса сверху сайта</h3><div id="sbBox"></div></div>`)}
+      ${pane("launcher", `<div class="card pop"><h3 class="ch">${ic("bolt")}Лаунчер <small class="muted">тексты, объявление и свои окна — лаунчер подхватит при запуске</small></h3>
         <div id="lcBox">${skeleton(1)}</div>
-      </div>`;
-    const accRows = (q) => D.accounts.filter((a) => !q || [a.login, a.game_name, a.minecraft].some((x) => x && x.toLowerCase().includes(q))).map((a) =>
-      `<div class="adm-acc-row"><div><b>${esc(a.login)}</b> ${roleBadge(a.role)}<div class="muted tiny">игровой ник: ${esc(a.game_name || "—")} · Minecraft: ${esc(a.minecraft || "—")}</div></div><span class="muted tiny">${date(a.created_at)}${!a.role ? ` <button class="btn ghost sm danger" data-ban="${esc(a.login)}" title="Удалить аккаунт и запретить логин и почту">Бан</button>` : ""}</span></div>`).join("") || `<p class="muted">Не найдено.</p>`;
-    $("#accList").innerHTML = accRows("");
-    $("#accQ").oninput = (e) => { $("#accList").innerHTML = accRows(e.target.value.trim().toLowerCase()); };
+      </div>`)}
+      ${pane("staff", `<div class="card pop"><h3 class="ch">${ic("shield")}Команда проекта</h3>
+            <div id="stList">${staffHtml(D.staff)}</div>
+            <form class="adm-row" id="stForm"><input id="stNick" placeholder="Ник игрока" maxlength="32"><select id="stRole">${["helper", "sthelper", "moder", "stmoder", "builder", "stbuilder", "admin", "curator", "tadmin", "owner"].map((k) => `<option value="${k}">${ROLES[k]}</option>`).join("")}</select><button class="btn blue sm">Назначить</button></form><div class="form-error" id="stErr" hidden></div>
+            ${owner ? "" : `<p class="hint">Роль того, кто не ниже тебя по званию, меняет только Создатель.</p>`}
+          </div>`)}
+      ${pane("log", `<div class="card"><h3 class="ch">${ic("book")}Журнал <small class="muted">кто и что менял</small></h3><input id="lgQ" placeholder="Поиск: ник, действие" style="width:100%;margin-bottom:10px"><div class="adm-acc tall" id="lgList"></div></div>`)}
+    </div></div>`;
+    const inp = (id, fn, ms = 250) => { let t; $(id).addEventListener("input", () => { clearTimeout(t); t = setTimeout(fn, ms); }); };
+    const fail = (sel, ex) => { const e = $(sel); e.textContent = ex.message; e.hidden = false; };
+    const csv = (name, rows) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((x) => x.map((v) => `"${String(v ?? "").replace(/^[=+@-]/, "'$&").replace(/"/g, '""')}"`).join(";")).join("\r\n")], { type: "text/csv" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+    const prodName = (id) => (BL.ranks.find((x) => x.id === id) || vipItem(id) || coinItem(id) || caseItem(id))?.name || id;
+    const STAT = { created: "не оплачен", paid: "ждёт выдачи", delivered: "выдан", canceled: "отменён", external: "EasyDonate", demo_paid: "тест" };
+    const orderRow = (p) => `<div class="adm-acc-row"><div><b>${esc(p.nick)}</b> · ${esc(prodName(p.product))} · ${esc(p.amount)} ${p.currency === "RUB" ? "₽" : "€"} <span class="ost ${p.status}">${STAT[p.status] || p.status}</span><div class="muted tiny">${date(p.created_at)} · ${esc(p.provider)} · ${esc(p.id)}${p.error ? ` · ${esc(p.error)}` : ""}</div></div><span>${p.provider !== "demo" && ["created", "paid"].includes(p.status) ? `<button class="btn ghost sm" data-oa="retry" data-id="${esc(p.id)}">${p.status === "paid" ? "Выдать ещё раз" : "Проверить оплату"}</button> <button class="btn ghost sm${p.status === "created" ? " danger" : ""}" data-oa="${p.status === "paid" ? "delivered" : "cancel"}" data-id="${esc(p.id)}">${p.status === "paid" ? "Выдано вручную" : "Отменить"}</button>` : ""}</span></div>`;
+    const none = (t) => `<p class="muted">${t}</p>`;
+    const LOADERS = {
+      async home() {
+        const v = await api("/admin/stats"); const bars = (a, name) => { const m = Math.max(1, ...a); return `<div class="card"><h4 class="sb-h">${name} <b>${a.reduce((x, y) => x + y, 0)}</b> <small class="muted">за 14 дней</small></h4><div class="sb-bars">${a.map((n, k) => `<i style="--v:${n / m}" data-tip="${new Date((v.now - (13 - k) * 86400) * 1000).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}: ${n}"></i>`).join("")}</div></div>`; };
+        const money = Object.entries(v.money || {}).map(([c, m]) => `${Math.round(m.month).toLocaleString("ru-RU")} ${c === "RUB" ? "₽" : "€"}`).join(" + ") || "0 ₽";
+        const srv = (await servers())[0]?.status || {};
+        const card = (n, t, tab) => `<button type="button" class="card sb-c" ${tab ? `data-go="${tab}"` : "disabled"}><b>${n}</b><span>${t}</span></button>`;
+        const warn = [v.waiting ? `<b>${v.waiting}</b> ${plural(v.waiting, "оплаченный заказ ждёт", "оплаченных заказа ждут", "оплаченных заказов ждут")} выдачи.` : "", v.demo_mode ? "Оплата в тестовом режиме: деньги не списываются." : "", v.delivery_ready ? "" : "Сайт не связан с сервером: выдача и объявления в игру не работают, пока на Render не задан ключ панели PANEL_API_KEY."].filter(Boolean);
+        $("#stBox").innerHTML = `${warn.map((w) => `<div class="callout warn" style="margin-bottom:10px">${ic("warn")}<span>${w}</span></div>`).join("")}
+          <div class="sb-g">${card(srv.online ? `${srv.players ?? 0}` : "—", srv.online ? "сейчас на сервере" : "сервер выключен")}${card(v.accounts, "аккаунтов", "players")}${card(v.sessions, "заходили недавно")}${card(money, "донат за 30 дней", "orders")}${card(v.orders, "покупок всего", "orders")}${card(v.spins, "вращений рулетки", "wheel")}${card(v.unclaimed, "призов не забрали", "wheel")}${card(v.bans, "записей в банах", "players")}</div>
+          <div class="grid g2" style="margin-top:14px">${bars(v.reg_days, "Новые аккаунты")}${bars(v.spin_days, "Рулетка")}</div>`;
+        $$("[data-go]").forEach((b) => (b.onclick = () => show(b.dataset.go)));
+      },
+      async players() {
+        $("#accList").innerHTML = accRows();
+        const l = await api("/admin/bans"); $("#banList").innerHTML = l.map((b) => `<div class="adm-acc-row"><div><b>${esc(b.key)}</b> <span class="muted tiny">${b.mail ? "почта" : "логин"} · ${date(b.at)}</span></div><button class="btn ghost sm" data-unban="${b.id}">Снять бан</button></div>`).join("") || none("Банов нет.");
+      },
+      async orders() { ORD = await api(`/admin/orders?status=${$("#orF").value}&q=${encodeURIComponent($("#orQ").value.trim())}`); $("#orList").innerHTML = ORD.map(orderRow).join("") || none("Заказов нет."); },
+      async shop() { drawPrices(await api("/admin/prices")); },
+      async wheel() { drawWheel(await api("/admin/wheel")); },
+      async site() { drawSite((await api("/site")).banner || {}); },
+      async log() { const l = await api(`/admin/log?q=${encodeURIComponent($("#lgQ").value.trim())}`); $("#lgList").innerHTML = l.map((x) => `<div class="adm-acc-row"><div><b>${esc(x.who)}</b> · ${esc(x.action)}<div class="muted tiny">${esc(x.detail)}</div></div><span class="muted tiny">${date(x.at)}</span></div>`).join("") || none("Записей пока нет."); },
+    };
+    let ORD = [];
+    const run = async (id) => { try { await LOADERS[id]?.(); } catch (ex) { toast(ex.message, "warn"); } };
+    const show = (id) => { if (!TABS.some((t) => t[0] === id)) id = "home"; $$(".adm-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.at === id)); $$(".ap").forEach((p) => (p.hidden = p.dataset.ap !== id)); save("admTab", id); run(id); };
+    $$(".adm-tabs button").forEach((b) => (b.onclick = () => show(b.dataset.at)));
+
+    // ---------- цены ----------
+    const drawPrices = (l) => {
+      $("#pcBox").innerHTML = `<form id="pcForm"><div class="prt"><div class="prr prr-hd"><span>Товар</span><span>Рубли</span><span>Евро</span><span>Продаётся</span></div>${l.map((p) => `<div class="prr${p.changed ? " ch" : ""}" data-id="${esc(p.id)}"><span><b>${esc(p.name)}</b>${p.changed ? `<small>было ${p.base_rub}₽</small>` : ""}</span><input type="number" class="pr" step="1" min="1" value="${p.price_rub}" aria-label="Цена в рублях"><input type="number" class="pe" step="0.01" min="0.1" value="${p.price_eur ?? ""}" aria-label="Цена в евро"><input type="checkbox" class="po" ${p.off ? "" : "checked"} aria-label="Продаётся"></div>`).join("")}</div><div class="form-error" id="pcErr" hidden></div><div class="adm-row"><button class="btn blue">Сохранить цены</button><button type="button" class="btn ghost" id="pcReset">Вернуть исходные</button></div></form>`;
+      const send = async (body) => { $("#pcErr").hidden = true; try { drawPrices(await api("/admin/prices", { method: "PUT", body })); shopCache = null; livePrices("-"); toast("Цены сохранены"); } catch (ex) { fail("#pcErr", ex); } };
+      $("#pcForm").onsubmit = (e) => { e.preventDefault(); send(Object.fromEntries($$(".prr[data-id]").map((x) => [x.dataset.id, { price_rub: +$(".pr", x).value, price_eur: $(".pe", x).value ? +$(".pe", x).value : null, off: !$(".po", x).checked }]))); };
+      $("#pcReset").onclick = () => confirm("Вернуть все цены как в настройках сайта?") && send({});
+    };
+
+    // ---------- рулетка ----------
+    const drawWheel = (w) => {
+      const c = w.cfg; let P = c.prize.map((p) => ({ ...p }));
+      const read = () => { P = $$(".wh-r[data-i]").map((x) => ({ name: $(".wn", x).value.trim(), icon: $(".wi", x).value, weight: Math.max(0, Math.round(+$(".ww", x).value || 0)), commands: $(".wc", x).value.split("\n").map((t) => t.trim()).filter(Boolean) })); };
+      const odds = () => { const sum = $$(".ww").reduce((a, x) => a + (+x.value || 0), 0) || 1; $$(".wh-r[data-i]").forEach((x) => ($(".wp", x).textContent = pct(($(".ww", x).value || 0) / sum * 100))); };
+      const list = () => { $("#whList").innerHTML = P.map((p, i) => `<div class="wh-r" data-i="${i}"><input class="wn" maxlength="40" value="${esc(p.name)}" placeholder="Название"><select class="wi">${[["coin", "монета"], ["star", "старкоин"], ["drop", "стардроп"], ["key", "ящик"]].map(([k, n]) => `<option value="${k}"${k === p.icon ? " selected" : ""}>${n}</option>`).join("")}</select><input class="ww" type="number" min="0" value="${p.weight}" aria-label="Вес"><em class="wp"></em><textarea class="wc" rows="1" placeholder="eco give {nick} 100">${esc(p.commands.join("\n"))}</textarea><button type="button" class="btn ghost sm danger" data-wd="${i}" aria-label="Удалить приз">✕</button></div>`).join(""); odds(); };
+      $("#whBox").innerHTML = `<div class="adm-row"><label class="wh-l"><input type="checkbox" id="whOn" ${c.enabled ? "checked" : ""}> рулетка включена</label><label class="wh-l">Крутить раз в <input id="whCd" type="number" min="1" max="720" value="${c.cooldown_hours}"> ч</label><label class="wh-l">Код живёт <input id="whDays" type="number" min="1" max="60" value="${c.code_days}"> дн.</label></div>
+        <div class="wh-t"><div class="wh-r wh-hd"><span>Приз</span><span>Картинка</span><span>Вес</span><span>Шанс</span><span>Команды, {nick} — ник</span><span></span></div><div id="whList"></div></div><div class="form-error" id="whErr" hidden></div>
+        <div class="adm-row"><button type="button" class="btn ghost" id="whAdd">Добавить приз</button><button type="button" class="btn blue" id="whSave">Сохранить рулетку</button>${w.custom ? `<button type="button" class="btn ghost" id="whReset">Вернуть исходную</button>` : ""}</div>
+        <h4 style="margin:20px 0 8px">Последние вращения</h4><div class="adm-acc">${w.last.map((x) => `<div class="adm-acc-row"><div><b>${esc(x.nick)}</b> · ${esc(x.prize)}</div><span class="muted tiny">${x.redeemed ? "забрал" : x.expires_at * 1000 < Date.now() ? "сгорел" : "не забрал"} · ${date(x.at)}</span></div>`).join("") || none("Ещё никто не крутил.")}</div>`;
+      list();
+      $("#whList").oninput = (e) => e.target.classList.contains("ww") && odds();
+      $("#whList").onclick = (e) => { const b = e.target.closest("[data-wd]"); if (b) { read(); P.splice(+b.dataset.wd, 1); list(); } };
+      $("#whAdd").onclick = () => { read(); P.push({ name: "", icon: "coin", weight: 1, commands: [] }); list(); };
+      const send = async (body) => { $("#whErr").hidden = true; try { drawWheel(await api("/admin/wheel", { method: "PUT", body })); toast("Рулетка сохранена"); } catch (ex) { fail("#whErr", ex); } };
+      $("#whSave").onclick = () => { read(); send({ enabled: $("#whOn").checked, cooldown_hours: +$("#whCd").value, code_days: +$("#whDays").value, prize: P }); };
+      const rs = $("#whReset"); if (rs) rs.onclick = () => confirm("Вернуть исходные призы и шансы?") && send(null);
+    };
+
+    // ---------- полоса на сайте ----------
+    const drawSite = (b) => {
+      $("#sbBox").innerHTML = `<form id="sbForm"><div class="adm-row"><label class="wh-l"><input type="checkbox" id="sbOn" ${b.on ? "checked" : ""}> показывать</label><select id="sbKind">${[["info", "Жёлтая"], ["event", "Фиолетовая, ивент"], ["warn", "Красная, важно"]].map(([k, n]) => `<option value="${k}"${k === b.kind ? " selected" : ""}>${n}</option>`).join("")}</select><label class="wh-l">Скрыть через <input id="sbH" type="number" min="0" max="2160" value="0"> ч <small class="muted">(0 — не скрывать)</small></label></div>
+        <div class="adm-row"><input id="sbText" maxlength="200" placeholder="Текст" value="${esc(b.text || "")}" style="flex:1"><input id="sbUrl" maxlength="300" placeholder="Ссылка, если нужна" value="${esc(b.url || "")}"></div><div class="form-error" id="sbErr" hidden></div><div class="adm-row"><button class="btn blue">Сохранить</button></div>${b.until ? `<p class="hint">Сейчас показывается до ${date(b.until)}.</p>` : ""}</form>`;
+      $("#sbForm").onsubmit = async (e) => { e.preventDefault(); $("#sbErr").hidden = true; try { const v = await api("/admin/site", { method: "PUT", body: { on: $("#sbOn").checked, text: $("#sbText").value, url: $("#sbUrl").value, kind: $("#sbKind").value, hours: +$("#sbH").value || 0 } }); drawSite(v.banner); siteBar(v.banner); toast("Сохранено"); } catch (ex) { fail("#sbErr", ex); } };
+    };
+
+    const accList = () => { const q = $("#accQ").value.trim().toLowerCase(), f = $("#accF").value, week = Date.now() / 1000 - 7 * 86400; return D.accounts.filter((a) => (!q || [a.login, a.game_name, a.minecraft].some((x) => x && x.toLowerCase().includes(q))) && (!f || (f === "rank" ? a.rank || a.vip : f === "staff" ? a.role : a.created_at > week))); };
+    function accRows() { return accList().slice(0, 300).map((a) => `<div class="adm-acc-row acc" data-login="${esc(a.login)}"><button type="button" class="acc-h"><b>${esc(a.login)}</b>${roleBadge(a.role)}${rankTags(a)}<span class="muted tiny">${esc(a.game_name && a.game_name !== a.login ? "в игре: " + a.game_name + " · " : "")}с ${date(a.created_at)}</span></button></div>`).join("") || none("Никого не нашлось."); }
+    const redrawAcc = () => { $("#accList").innerHTML = accRows(); };
+    inp("#accQ", redrawAcc, 120); $("#accF").onchange = redrawAcc;
+    $("#accCsv").onclick = () => csv("igroki.csv", [["Логин", "Ник в игре", "Minecraft", "Роль", "Привилегия", "VIP", "Создан"], ...accList().map((a) => [a.login, a.game_name, a.minecraft, ROLES[a.role] || "", BL.ranks.find((x) => x.id === a.rank)?.name || "", a.vip ? "да" : "", date(a.created_at)])]);
+    const openPlayer = async (row) => {
+      const login = row.dataset.login, had = $(".acc-d", row); if (had) return had.remove();
+      $$(".acc-d").forEach((x) => x.remove());
+      let v; try { v = await api("/admin/player/" + encodeURIComponent(login)); } catch (ex) { return toast(ex.message, "warn"); }
+      const sm = (t, l) => `<div><h5>${t}</h5>${l.join("") || `<p class="muted tiny">Пусто</p>`}</div>`;
+      row.insertAdjacentHTML("beforeend", `<div class="acc-d"><div class="adm-row"><label class="wh-l">Плашка <select class="ar"><option value="">нет</option>${BL.ranks.map((x) => `<option value="${x.id}"${x.id === v.rank ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label><label class="wh-l"><input type="checkbox" class="av" ${v.vip ? "checked" : ""}> VIP</label><button class="btn blue sm" data-act="rank">Сохранить плашку</button><button class="btn ghost sm" data-act="respin">Дать вращение</button><button class="btn ghost sm" data-act="logout">Завершить входы</button>${v.role ? "" : `<button class="btn ghost sm danger" data-act="ban">Забанить</button>`}</div>
+        <p class="hint">Плашка — только картинка рядом с ником на сайте. Прав на сервере она не даёт. За покупку на сайте она ставится сама.</p>
+        <div class="acc-g">${sm("Покупки", v.orders.map((p) => `<p>${esc(prodName(p.product))} · ${esc(p.amount)} ${p.currency === "RUB" ? "₽" : "€"} <span class="ost ${p.status}">${STAT[p.status] || p.status}</span></p>`))}${sm("Рулетка", v.spins.map((x) => `<p>${esc(x.prize)} <small class="muted">${date(x.at)}${x.redeemed ? "" : ", не забрал"}</small></p>`))}${sm("Промокоды", v.promos.map((x) => `<p>${esc(x.code)} <small class="muted">${date(x.at)}</small></p>`))}${sm("Входы", v.sessions.map((x) => `<p>${x.client === "launcher" ? "лаунчер" : "сайт"} <small class="muted">${date(x.at)}</small></p>`))}</div></div>`);
+    };
     $("#accList").onclick = async (e) => {
-      const b = e.target.closest("[data-ban]"); if (!b) return;
-      const login = b.dataset.ban;
-      if (!confirm(`Удалить аккаунт ${login} и навсегда запретить его логин и почту?`)) return;
+      const row = e.target.closest(".acc"); if (!row) return;
+      if (e.target.closest(".acc-h")) return openPlayer(row);
+      const b = e.target.closest("[data-act]"); if (!b) return; const login = row.dataset.login, url = "/admin/player/" + encodeURIComponent(login);
       try {
-        await api("/admin/ban", { method: "POST", body: { login } });
-        D.accounts = D.accounts.filter((x) => x.login !== login);
-        $("#accList").innerHTML = accRows($("#accQ").value.trim().toLowerCase());
-        toast(`Аккаунт ${login} удалён и забанен`);
+        if (b.dataset.act === "rank") { const v = await api("/admin/rank", { method: "POST", body: { login, rank: $(".ar", row).value, vip: $(".av", row).checked } }); Object.assign(D.accounts.find((x) => x.login === login), v); redrawAcc(); if (login === me.login) { Object.assign(me, v); renderNav(); } toast("Плашка сохранена"); }
+        if (b.dataset.act === "respin") { await api(url + "/respin", { method: "POST" }); toast(`${login} может крутить снова`); }
+        if (b.dataset.act === "logout") { if (!confirm(`Завершить все входы ${login}? Ему придётся войти заново.`)) return; await api(url + "/logout", { method: "POST" }); toast("Все входы завершены"); }
+        if (b.dataset.act === "ban") { if (!confirm(`Удалить аккаунт ${login} и запретить его логин и почту?`)) return; await api("/admin/ban", { method: "POST", body: { login } }); D.accounts = D.accounts.filter((x) => x.login !== login); toast(`Аккаунт ${login} удалён и забанен`); run("players"); }
       } catch (ex) { toast(ex.message, "warn"); }
     };
+    $("#banList").onclick = async (e) => { const b = e.target.closest("[data-unban]"); if (!b || !confirm("Снять этот бан? Удалённый аккаунт не вернётся, но с этим логином или почтой снова можно будет зарегистрироваться.")) return; try { await api("/admin/bans/" + b.dataset.unban, { method: "DELETE" }); toast("Бан снят"); run("players"); } catch (ex) { toast(ex.message, "warn"); } };
+    inp("#orQ", () => run("orders")); $("#orF").onchange = () => run("orders");
+    $("#orCsv").onclick = () => csv("zakazy.csv", [["Дата", "Ник", "Товар", "Сумма", "Валюта", "Касса", "Статус", "Номер"], ...ORD.map((p) => [date(p.created_at), p.nick, prodName(p.product), p.amount, p.currency, p.provider, STAT[p.status] || p.status, p.id])]);
+    $("#orList").onclick = async (e) => { const b = e.target.closest("[data-oa]"); if (!b) return; if (b.dataset.oa !== "retry" && !confirm(b.dataset.oa === "cancel" ? "Отменить этот заказ?" : "Отметить заказ выданным? Команда на сервер не отправится.")) return; b.disabled = true; try { const p = await api("/admin/orders/" + encodeURIComponent(b.dataset.id), { method: "POST", body: { action: b.dataset.oa } }); toast(`Заказ: ${STAT[p.status] || p.status}`); } catch (ex) { toast(ex.message, "warn"); } run("orders"); };
+    $("#gvForm").onsubmit = async (e) => { e.preventDefault(); $("#gvErr").hidden = true; const nick = $("#gvNick").value.trim(), n = +$("#gvN").value, w = $("#gvWhat"); if (!confirm(`Выдать ${nick}: ${w.selectedOptions[0].textContent} — ${n}?`)) return; try { const v = await api("/admin/give", { method: "POST", body: { nick, what: w.value, amount: n } }); toast(`${nick}: ${v.text}`); } catch (ex) { fail("#gvErr", ex); } };
+    $("#sayForm").onsubmit = async (e) => { e.preventDefault(); $("#sayErr").hidden = true; try { await api("/admin/say", { method: "POST", body: { text: $("#sayText").value } }); $("#sayText").value = ""; toast("Объявление отправлено"); } catch (ex) { fail("#sayErr", ex); } };
+    inp("#lgQ", () => run("log"));
     const readNews = () => { $$("#anList .adm-news").forEach((el) => { const n = news[+el.dataset.i]; n.title = el.querySelector(".an-title").value; n.tag = el.querySelector(".an-tag").value; n.date = el.querySelector(".an-date").value; n.text = el.querySelector(".an-text").value; }); };
     const redraw = () => { $("#anList").innerHTML = newsHtml(); };
     $("#anAdd").onclick = () => { readNews(); news.unshift({ date: new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long" }), tag: "update", title: "", text: "" }); redraw(); $("#anList .an-title")?.focus(); };
@@ -1108,6 +1218,7 @@ const pages = {
         catch (ex) { err.textContent = ex.message; err.hidden = false; }
       }
     });
+    show(load("admTab") || "home");
     try { const c = await api("/launcher/content"); LC = { texts: c.texts || {}, announcement: c.announcement || { on: false, text: "", url: "" }, pages: c.pages || [], updated_by: c.updated_by, updated_at: c.updated_at }; } catch {}
     lcRender();
   },
@@ -1319,9 +1430,35 @@ const vipItem = (id) => { const o = { vip7: ["VIP на 7 дней", BL.vip.week]
 const COINS = { per_rub: 2, eur_per_rub: 0.011, min_rub: 50, max_rub: 10000 };
 const coinsWord = (n) => `${n} ${plural(n, "старкоин", "старкоина", "старкоинов")}`;
 const coinItem = (id) => { const n = +(/^starcoins-(\d+)$/.exec(id) || [])[1]; return n ? { id: "starcoins", name: coinsWord(n), price: n / COINS.per_rub, color: "#4cd964", coins: n, perks: [["/shop", "стардроп, пассивки, гиперзаряды и другое"]] } : null; };
+/* ---------- кейсы ---------- */
+const RAR = { COMMON: ["Обычная", "#9aa6c4"], UNCOMMON: ["Необычная", "#4fd36a"], RARE: ["Редкая", "#4a8dff"], EPIC: ["Эпическая", "#b05cff"], MYTHIC: ["Мифическая", "#ff4f8b"], LEGENDARY: ["Легендарная", "#ffb01f"] };
+const pct = (v) => (v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100).toString().replace(".", ",") + "%";
+const caseItem = (id) => { const m = /^(case-[a-z_-]+?)(?:-x(\d+))?$/.exec(id || ""); const c = m && BL.cases.find((x) => x.id === m[1]); if (!c) return null; const n = +(m[2] || 1); return { ...c, name: n > 1 ? `${c.name} ×${n}` : c.name, price: c.price * n, kase: n, perks: [] }; };
+function caseCard(c, i) {
+  const pic = (d) => d.rank ? `${tagImg("rk_" + d.rank, d.n || "")}<small>${d.t || "навсегда"}</small>` : `${tx(d.tx)}<span>${esc(d.n)}</span>`;
+  let body;
+  if (c.titles) body = [...new Set(c.drops.map((d) => d.r))].map((k) => { const l = c.drops.filter((d) => d.r === k); return `<div class="cs-tg" style="--c:${RAR[k][1]}"><h4>${RAR[k][0]}</h4><p>${l.map((d) => `<span>${esc(d.n)}</span>`).join("")}</p></div>`; }).join("");
+  else body = `<div class="cs-list">${c.drops.map((d) => `<div style="--c:${RAR[d.r][1]}">${pic(d)}</div>`).join("")}</div>`;
+  return `<article class="cs pop" data-case="${c.id}" style="--c:${c.color};--d:${i * 50}ms"><div class="cs-art">${tx(c.img, "cs-bg")}${tx(c.img, "cs-box")}</div>
+    <div class="cs-b"><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p>${c.free ? `<p class="cs-free">${tx("ic_s_stardrop")}<span>${esc(c.free)}</span></p>` : ""}
+      <details><summary>Что внутри <em>${c.drops.length} ${plural(c.drops.length, "награда", "награды", "наград")}</em></summary>${body}</details>
+      <div class="cs-q" role="group" aria-label="Сколько ключей">${[1, 3, 5, 10].map((n) => `<button type="button" data-n="${n}" class="${n === 1 ? "on" : ""}">×${n}</button>`).join("")}</div>
+      <button class="btn wide cs-buy" data-buy="${c.id}">Купить за ${c.price}₽</button></div></article>`;
+}
+/* Цены из админки: если они отличаются от data.js, обновляем страницу. */
+async function livePrices(page) {
+  const info = await shopInfo(); if (info.offline || !info.products?.length) return;
+  let ch = false; const by = Object.fromEntries(info.products.map((p) => [p.id, p]));
+  const put = (o, k, id) => { const p = by[id]; if (p && o[k] !== p.price_rub) { o[k] = p.price_rub; ch = true; } };
+  BL.ranks.forEach((x) => { put(x, "price", x.id); if (!!x.off !== !by[x.id]) { x.off = !by[x.id]; ch = true; } });
+  BL.cases.forEach((x) => { if (!by[x.id]) return; put(x, "price", x.id); });
+  if (info.products.some((p) => p.group === "case")) BL.cases.forEach((x) => { if (!!x.off !== !by[x.id]) { x.off = !by[x.id]; ch = true; } });
+  put(BL.vip, "week", "vip7"); put(BL.vip, "month", "vip30");
+  if (ch && location.hash.startsWith("#/" + page)) { const y = scrollY; pages[page](); scrollTo(0, y); }
+}
 async function openBuy(rankId) {
-  const r = BL.ranks.find((x) => x.id === rankId) || vipItem(rankId) || coinItem(rankId); if (!r) return;
-  const info = await shopInfo(); const prod = r.coins ? { price_rub: r.price, price_eur: Math.round(r.price * (info.starcoins || COINS).eur_per_rub * 100) / 100 } : info.products.find((p) => p.id === rankId);
+  const r = BL.ranks.find((x) => x.id === rankId) || vipItem(rankId) || coinItem(rankId) || caseItem(rankId); if (!r) return;
+  const info = await shopInfo(); const prod = r.coins ? { price_rub: r.price, price_eur: Math.round(r.price * (info.starcoins || COINS).eur_per_rub * 100) / 100 } : info.products.find((p) => p.id === rankId) || (r.kase > 1 && (() => { const b = info.products.find((p) => p.id === r.id); return b && { price_rub: b.price_rub * r.kase, price_eur: b.price_eur ? Math.round(b.price_eur * r.kase * 100) / 100 : null }; })());
   const nick = (me && (me.game_name || me.minecraft?.name)) || load("buyNick") || "";
   const ru = info.providers.filter((p) => p.region === "ru"), intl = info.providers.filter((p) => p.region === "intl"), test = info.providers.filter((p) => p.region === "test");
   let promo = { code: "", percent: 0 };
@@ -1332,19 +1469,19 @@ async function openBuy(rankId) {
   const none = !info.providers.length && !ext;
   const d = $("#drawer");
   d.innerHTML = `<div class="dr-top"><div class="crumbs"><span>Донат</span><span>›</span><span>Покупка</span></div><button class="x" data-close aria-label="Закрыть">${ic("close")}</button></div>
-    <div class="buy-head rk-${r.id}" style="--rc:${r.color}">${rtag(r, "buy-tag")}<div class="buy-price"><b>${prod?.price_rub ?? r.price}</b> ₽${prod?.price_eur ? `<small>или ${prod.price_eur.toFixed(2)} €</small>` : ""}</div></div>
+    ${r.kase ? `<div class="buy-case" style="--c:${r.color}">${tx(r.img)}</div>` : ""}<div class="buy-head rk-${r.id}" style="--rc:${r.color}">${rtag(r, "buy-tag")}<div class="buy-price"><b>${prod?.price_rub ?? r.price}</b> ₽${prod?.price_eur ? `<small>или ${prod.price_eur.toFixed(2)} €</small>` : ""}</div></div>
     <ul class="buy-perks">${r.perks.slice(0, r.vip ? 6 : 4).map(([c, dd]) => `<li><code>${esc(c)}</code> ${esc(dd)}</li>`).join("")}${!r.vip && r.perks.length > 4 ? `<li class="muted">и ещё ${r.perks.length - 4}…</li>` : ""}</ul>
     <form id="buyForm" novalidate>
-      <div class="field"><label for="buyNick">Ник на сервере</label><input id="buyNick" value="${esc(nick)}" maxlength="16" autocomplete="off" placeholder="например _Dov1s_" required><span class="hint">${r.coins ? "Старкоины придут" : "Привилегия выдаётся"} на этот ник. Можно купить в подарок другу.</span></div>
+      <div class="field"><label for="buyNick">Ник на сервере</label><input id="buyNick" value="${esc(nick)}" maxlength="16" autocomplete="off" placeholder="например _Dov1s_" required><span class="hint">${r.coins ? "Старкоины придут" : r.kase ? "Ключи придут" : "Привилегия выдаётся"} на этот ник. Можно купить в подарок другу.</span></div>
       ${info.providers.some((p) => p.email) ? `<div class="field"><label for="buyEmail">E-mail для чека</label><input id="buyEmail" type="email" value="${esc(load("buyEmail") || "")}" maxlength="128" autocomplete="email" placeholder="you@mail.ru"><span class="hint">Нужен для EasyDonate: туда придёт чек об оплате.</span></div>` : ""}
       ${none ? `<div class="callout warn">${ic("warn")}<span>${info.offline ? "Магазин сейчас недоступен — хаб не отвечает." : "Оплата скоро подключится. Пока купить можно в игре через <b>/donate</b>."}</span></div>` : ""}
       ${ru.length ? `<div class="dl-h">🇷🇺 Россия и СНГ</div><div class="pay-list">${ru.map(provBtn).join("")}</div>` : ""}
       ${intl.length ? `<div class="dl-h">🌍 Другие страны</div><div class="pay-list">${intl.map(provBtn).join("")}</div>` : ""}
       ${ext ? `<div class="dl-h">Донат-магазины</div><div class="pay-list">${ext}</div>` : ""}
-      ${test.length ? `<div class="callout warn demo-note">${ic("warn")}<span><b>Тестовый режим.</b> Реальная оплата ещё не подключена: деньги не списываются, ${r.coins ? "старкоины не начисляются" : "привилегия не выдаётся"}. Можно проверить, как работает оформление.</span></div><div class="dl-h">🧪 Тест</div><div class="pay-list">${test.map(provBtn).join("")}</div>` : ""}
+      ${test.length ? `<div class="callout warn demo-note">${ic("warn")}<span><b>Тестовый режим.</b> Реальная оплата ещё не подключена: деньги не списываются, ${r.coins ? "старкоины не начисляются" : r.kase ? "ключи не выдаются" : "привилегия не выдаётся"}. Можно проверить, как работает оформление.</span></div><div class="dl-h">🧪 Тест</div><div class="pay-list">${test.map(provBtn).join("")}</div>` : ""}
       ${info.promo_enabled ? `<div class="field promo-f"><label for="buyPromo">Промокод</label><div class="promo-row"><input id="buyPromo" maxlength="32" autocomplete="off" placeholder="если есть"><button type="button" class="btn ghost" id="promoBtn">Применить</button></div><span class="hint" id="promoHint"></span></div>` : ""}
       <div class="form-error" id="buyErr" hidden></div>
-      <label class="check"><input type="checkbox" id="buyAgree"><span class="cb"></span><span>Я понимаю, что покупаю ${r.coins ? "игровую валюту" : "игровую привилегию"} для ника выше и что выдача автоматическая.</span></label>
+      <label class="check"><input type="checkbox" id="buyAgree"><span class="cb"></span><span>Я понимаю, что покупаю ${r.coins ? "игровую валюту" : r.kase ? "ключи от кейса со случайной наградой" : "игровую привилегию"} для ника выше и что выдача автоматическая.</span></label>
     </form>
     ${info.delivery_ready === false && !none ? `<p class="hint" style="margin-top:12px">Выдача после оплаты — в течение нескольких минут.</p>` : ""}`;
   document.body.classList.add("drawer-open"); d.scrollTop = 0;
@@ -1398,8 +1535,8 @@ const ORDER_STATE = {
   demo_paid: ["Тестовый заказ оформлен", "Это проверка: деньги не списаны и привилегия не выдана. Когда подключим кассу, здесь будет настоящая выдача.", "s_shop", "ok"],
 };
 function orderCard(p, big = false) {
-  const st = ORDER_STATE[p.status] || ORDER_STATE.created; const r = BL.ranks.find((x) => x.id === p.product) || vipItem(p.product) || coinItem(p.product);
-  const say = (t) => (r?.coins ? t.replace("Привилегия выдана. Перезайди на сервер, если ты был онлайн.", "Старкоины начислены. Потратить их можно в /shop.").replace("Выдаём привилегию на сервере…", "Начисляем старкоины…").replace("привилегия не выдана", "старкоины не начислены") : t);
+  const st = ORDER_STATE[p.status] || ORDER_STATE.created; const r = BL.ranks.find((x) => x.id === p.product) || vipItem(p.product) || coinItem(p.product) || caseItem(p.product);
+  const say = (t) => (r?.kase ? t.replace("Привилегия выдана. Перезайди на сервер, если ты был онлайн.", "Ключи выданы. Открывай кейс на сервере.").replace("Выдаём привилегию на сервере…", "Выдаём ключи…").replace("привилегия не выдана", "ключи не выданы") : r?.coins ? t.replace("Привилегия выдана. Перезайди на сервер, если ты был онлайн.", "Старкоины начислены. Потратить их можно в /shop.").replace("Выдаём привилегию на сервере…", "Начисляем старкоины…").replace("привилегия не выдана", "старкоины не начислены") : t);
   return `<div class="order ${st[3]} ${big ? "big" : ""}">${tx(st[2], "or-tx")}<div class="or-main"><b>${esc(st[0])}</b>${big ? `<p>${esc(say(st[1]))}</p>` : ""}
     <div class="or-meta">${r ? rtag(r, "or-tag") : esc(p.product)}<span>для <b>${esc(p.nick)}</b></span><span>${esc(p.amount)} ${p.currency === "RUB" ? "₽" : "€"}</span><span class="muted">${new Date(p.created_at * 1000).toLocaleString("ru-RU")}</span></div>
     ${p.error ? `<div class="or-err">${esc(p.error)}</div>` : ""}<div class="or-id">Заказ ${esc(p.id)}</div></div></div>`;
@@ -1570,126 +1707,65 @@ function giftCard(g, i, mini = false) {
 }
 
 /* =====================  Рулетка наград  =====================
-   3D-модель колеса из казино сервера (tx/wheel/wheel.json), предметы — текстуры ресурспака. */
-const WHEEL_DIR = "tx/wheel/";
-const WHEEL_SLOTS = 12; // столько секторов у модели
-const WHEEL_DIGITS = ["01110100011000110001100011000101110", "00100011000010000100001000010001110", "01110100010000100110010001000111111", "01110100010000100110000011000101110", "00011001010100110001111110000100001", "11111100001111000001000011000101110", "00110010001000011110100011000101110", "11111100010000100010001000010000100", "01110100011000101110100011000101110", "01110100011000101111000010001001100"].map((d) => d.padStart(35, "0"));
-function pixNum(c, num, x, y, s = 1) { // цифры как в игре: белые с тёмным краем, x — середина, y — верх
-  const t = String(num), w = t.length * 6 - 1, put = (ox, oy, col) => { c.fillStyle = col; [...t].forEach((ch, k) => { const m = WHEEL_DIGITS[ch]; for (let i = 0; i < 35; i++) if (m[i] === "1") c.fillRect(ox + (k * 6 + i % 5) * s, oy + (i / 5 | 0) * s, s, s); }); };
-  const l = x - w * s / 2; [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]].forEach(([a, b]) => put(l + a * s, y + b * s, "#2a1420")); put(l, y, "#ffffff");
-}
-const wheelImgs = (() => { let p; return () => p ||= Promise.all(["wheel", "hub", "coin", "coins", "star", "drop", "box"].map((n) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok([n, i]); i.onerror = no; i.src = `${WHEEL_DIR}${n}.png`; }))).then(Object.fromEntries); })();
-// Предмет приза. Чем больше число, тем больше предметов в кучке.
-function wheelItem(c, im, p, x, y) {
-  const n = parseInt(p.name, 10) || 0, d = (i, dx, dy) => c.drawImage(i, Math.round(x - i.width / 2 + dx), Math.round(y - i.height / 2 + dy));
-  if (p.icon === "drop") return d(im.drop, 0, 0);
-  if (p.icon === "key") return d(im.box, 0, 0);
-  if (p.icon === "coin") return n >= 500 ? d(im.coins, 0, 0) : d(im.coin, 0, 0);
-  if (n >= 50) { d(im.star, -2, -2); d(im.star, 0, 0); d(im.star, 2, 2); } else d(im.star, 0, 0);
-}
-// 12 секторов: сначала каждый приз по разу, остальные места — самым частым.
-function wheelLayout(prizes) {
-  const order = prizes.map((p, i) => i).sort((a, b) => prizes[b].chance - prizes[a].chance), left = prizes.map((_, i) => i);
-  for (let k = 0; left.length < WHEEL_SLOTS; k++) left.push(order[k % order.length]);
-  const out = []; // одинаковые не стоят рядом
-  while (left.length) { const rest = (v) => left.filter((x) => x === v).length; const free = left.filter((v) => v !== out.at(-1) && (left.length > 1 || v !== out[0])); const v = (free.length ? free : left).sort((a, b) => rest(b) - rest(a) || a - b)[0]; out.push(v); left.splice(left.indexOf(v), 1); }
-  return out;
-}
-function wheelFace(im, prizes, slots, win = -1) {
-  const S = 4, cv = document.createElement("canvas"); cv.width = cv.height = 256 * S;
-  const c = cv.getContext("2d"); c.imageSmoothingEnabled = false; c.scale(S, S);
-  c.drawImage(im.wheel, 0, 0, 256, 256, 0, 0, 256, 256);
-  slots.forEach((pi, k) => {
-    const p = prizes[pi], num = parseInt(p.name, 10);
-    c.save(); c.translate(128, 128); c.rotate((k + .5) * Math.PI / 6);
-    if (num) { pixNum(c, num, 0, -119, 2); wheelItem(c, im, p, 0, -83); } else wheelItem(c, im, p, 0, -92);
-    c.restore();
-    if (win >= 0 && win !== k) { c.save(); c.translate(128, 128); c.rotate(k * Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 128, -Math.PI / 2, -Math.PI / 3); c.closePath(); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(20,6,24,.62)"; c.fill(); c.restore(); }
-  });
-  return cv;
-}
-// Маленький WebGL-просмотрщик: модель из ~300 граней, рисуем только когда что-то меняется.
-async function wheelScene(canvas, im) {
-  const model = await (await fetch(`${WHEEL_DIR}wheel.json`)).json();
-  const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) throw new Error("webgl");
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-  const pr = gl.createProgram();
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec3 p;attribute vec2 u;attribute float s;uniform mat4 m;varying vec2 v;varying float l;void main(){v=u;l=s;gl_Position=m*vec4(p,1.);}"));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;uniform sampler2D t;varying vec2 v;varying float l;void main(){vec4 c=texture2D(t,v);if(c.a<.5)discard;gl_FragColor=vec4(c.rgb*l,1.);}"));
-  gl.linkProgram(pr); gl.useProgram(pr); gl.enable(gl.DEPTH_TEST);
-  const parts = {};
-  for (const [name, quads] of Object.entries(model)) {
-    const by = [[], [], []];
-    for (const q of quads) for (const i of [0, 3, 2, 0, 2, 1]) by[q[0]].push(q[2 + i * 3], q[3 + i * 3], q[4 + i * 3], q[14 + i * 2], q[15 + i * 2], q[1]);
-    parts[name] = by.map((a) => { if (!a.length) return null; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return { b, n: a.length / 6 }; });
-  }
-  const tex = [0, 1, 2].map(() => gl.createTexture());
-  const load = (k, src, smooth) => { gl.bindTexture(gl.TEXTURE_2D, tex[k]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    if (smooth) gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, smooth ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, smooth ? gl.LINEAR : gl.NEAREST); };
-  load(0, im.wheel); load(1, im.hub, true);
-  const mul = (a, b) => { const o = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[i * 4 + j] += b[i * 4 + k] * a[k * 4 + j]; return o; };
-  const move = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
-  const turn = (ax, d) => { const a = d * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return ax === "x" ? [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1] : ax === "y" ? [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1] : [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
-  const at = (x, y, z, m) => mul(move(x, y, z), mul(m, move(-x, -y, -z)));
-  const loc = (n) => gl.getUniformLocation(pr, n), A = ["p", "u", "s"].map((n) => gl.getAttribLocation(pr, n)); A.forEach((a) => gl.enableVertexAttribArray(a));
-  const st = { rot: 0, flap: 0, yaw: 26, pitch: 7 };
-  const draw = () => {
-    const w = Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio || 1)), h = Math.round(canvas.clientHeight * Math.min(2, devicePixelRatio || 1)); if (!w || !h) return;
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const f = 1 / Math.tan(11 * Math.PI / 180), n = 10, z = 200, proj = [f * h / w, 0, 0, 0, 0, f, 0, 0, 0, 0, (z + n) / (n - z), -1, 0, 0, 2 * z * n / (n - z), 0];
-    const view = mul(proj, mul(move(0, 0, -57), mul(turn("x", st.pitch), mul(turn("y", 180 - st.yaw), move(-8, -7.1, -8)))));
-    const one = (part, m, only) => { gl.uniformMatrix4fv(loc("m"), false, new Float32Array(m)); parts[part].forEach((b, k) => { if (!b || (only && !only.includes(k))) return; gl.bindTexture(gl.TEXTURE_2D, tex[k]); gl.bindBuffer(gl.ARRAY_BUFFER, b.b); [[3, 0], [2, 12], [1, 20]].forEach(([s, o], i) => gl.vertexAttribPointer(A[i], s, gl.FLOAT, false, 24, o)); gl.drawArrays(gl.TRIANGLES, 0, b.n); }); };
-    one("stand", view); one("rotor", mul(view, at(8, 8, 8, turn("z", st.rot))), [0, 2]); one("rotor", view, [1]); one("pointer", mul(view, at(8, 17.2, 7.4, turn("z", st.flap))));
-  };
-  return { st, draw, face: (cv) => load(2, cv, true) };
-}
+   Лента призов, как при открытии кейса: карточки едут вправо и останавливаются под стрелкой.
+   Приз выбирает хаб, лента только показывает его. */
+const REEL = { n: 64, from: 57, to: 6, ms: 7600 };
+const PRIZE_TX = { coin: "goldcoin", star: "starcoin", drop: "ic_s_stardrop", key: "box_small" };
+const prizeRar = (c) => RAR[c >= 20 ? "COMMON" : c >= 10 ? "UNCOMMON" : c >= 6 ? "RARE" : c >= 3 ? "EPIC" : "LEGENDARY"][1];
+const prizeCard = (p) => { const n = parseInt(p.name, 10); return `<div class="rl" style="--c:${prizeRar(p.chance)}">${tx(PRIZE_TX[p.icon] || "ic_s_stardrop")}${n ? `<b>${n}</b>` : ""}<span>${esc(n ? p.name.replace(/^\d+\s*/, "") : p.name)}</span></div>`; };
+const reelSound = (() => {
+  let ac; const on = () => load("reelSnd") !== "0";
+  const beep = (f, len, vol, type = "square", at = 0) => { if (!on()) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); } catch {} };
+  return { on, tick: () => beep(1150, .035, .035), win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .28, .06, "triangle", i * .09)) };
+})();
 async function mountWheel(box) {
-  let d, im; const alive = () => document.body.contains(box);
-  try { [d, im] = await Promise.all([api("/wheel"), wheelImgs()]); if (!d.enabled) throw 0; }
+  let d; const alive = () => document.body.contains(box);
+  try { d = await api("/wheel"); if (!d.enabled) throw 0; }
   catch { if (alive()) box.innerHTML = `<p class="muted">Рулетка сейчас недоступна. Обнови страницу через минуту.</p>`; return; }
   if (!alive()) return;
-  const slots = wheelLayout(d.prizes), step = 360 / WHEEL_SLOTS, skew = d.now * 1000 - Date.now(), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  box.innerHTML = `<div class="wheel-stage"><canvas id="wheelCv" role="img" aria-label="Колесо призов из казино сервера"></canvas></div>
-    <div class="wheel-side"><div id="wheelMsg" aria-live="polite"></div><button type="button" class="btn" id="wheelGo">Крутить</button>
-      <div class="inv"><div class="inv-t">Что может выпасть</div><div class="inv-grid">${d.prizes.map((p, i) => `<div class="inv-cell" data-tip="${esc(p.name)}"><canvas class="slot" data-i="${i}" width="36" height="36"></canvas><span>${String(p.chance).replace(".", ",")}%</span></div>`).join("")}</div></div></div>`;
-  const slot = (cv, p) => { const c = cv.getContext("2d"), n = parseInt(p.name, 10); c.clearRect(0, 0, 36, 36); wheelItem(c, im, p, 18, 18); if (n) pixNum(c, n, 34 - (String(n).length * 6 - 1) / 2, 27); };
-  box.querySelectorAll(".inv .slot").forEach((cv) => slot(cv, d.prizes[cv.dataset.i]));
-  const canvas = $("#wheelCv"), msg = $("#wheelMsg"), btn = $("#wheelGo");
-  let sc = null, busy = false, shown = null;
-  try { sc = await wheelScene(canvas, im); sc.face(wheelFace(im, d.prizes, slots)); sc.st.rot = -step / 2; sc.draw(); } catch { canvas.parentNode.hidden = true; box.classList.add("flat"); }
-  if (!alive()) return;
-  if (sc) {
-    const ro = new ResizeObserver(() => (alive() ? busy || sc.draw() : ro.disconnect())); ro.observe(canvas);
-    if (!calm) canvas.onpointermove = (e) => { if (busy) return; const r = canvas.getBoundingClientRect(); sc.st.yaw = 26 - ((e.clientX - r.left) / r.width - .5) * 50; sc.st.pitch = 7 + ((e.clientY - r.top) / r.height - .5) * 14; requestAnimationFrame(sc.draw); };
-  }
-  // Штыри на ободе задевают стрелку: она отклоняется и возвращается.
+  const skew = d.now * 1000 - Date.now(), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sum = d.prizes.reduce((a, p) => a + p.chance, 0);
+  // Соседние карточки берём по тем же шансам, что и сам приз: лента не показывает редкое чаще, чем оно падает.
+  const rnd = (not) => { for (let k = 0; ; k++) { let x = Math.random() * sum, i = 0; while (i < d.prizes.length - 1 && (x -= d.prizes[i].chance) > 0) i++; if (i !== not || k > 3) return i; } };
+  box.innerHTML = `<div class="reel" id="reel"><div class="reel-strip" id="reelStrip"></div><i class="reel-mark"></i></div>
+    <div class="reel-ctl"><div id="wheelMsg" aria-live="polite"></div><div class="reel-btns"><button type="button" class="btn big" id="wheelGo">Крутить</button><button type="button" class="reel-snd" id="reelSnd"></button></div></div>
+    <div class="reel-all"><h4>Что может выпасть</h4><div>${[...d.prizes].sort((a, b) => b.chance - a.chance).map((p) => `<div class="rl-c">${prizeCard(p)}<em>${pct(p.chance)}</em></div>`).join("")}</div></div>`;
+  const strip = $("#reelStrip"), reel = $("#reel"), msg = $("#wheelMsg"), btn = $("#wheelGo"), snd = $("#reelSnd");
+  const sndUi = () => { snd.textContent = reelSound.on() ? "Звук: вкл" : "Звук: выкл"; }; sndUi(); snd.onclick = () => { save("reelSnd", reelSound.on() ? "0" : "1"); sndUi(); };
+  let busy = false, pos = REEL.to + .5;
+  const cell = () => strip.firstElementChild?.offsetWidth + parseFloat(getComputedStyle(strip).columnGap || 0) || 1;
+  const half = () => parseFloat(getComputedStyle(strip).columnGap || 0) / 2;
+  const place = () => { strip.style.transform = `translate3d(${reel.clientWidth / 2 + half() - pos * cell()}px,0,0)`; };
+  const fill = (at, prize) => { const a = []; for (let k = 0; k < REEL.n; k++) a.push(rnd(a[k - 1])); if (at != null) a[at] = prize; strip.innerHTML = a.map((i) => prizeCard(d.prizes[i])).join(""); };
+  const shown = d.last && !d.last.redeemed ? d.prizes.findIndex((p) => p.name === d.last.prize) : -1;
+  fill(shown >= 0 ? REEL.to : null, shown); place(); if (shown >= 0) win();
+  const ro = new ResizeObserver(() => (alive() ? busy || place() : ro.disconnect())); ro.observe(reel);
+  function win() { reel.classList.add("done"); strip.children[REEL.to].classList.add("win"); }
   const spinTo = (prize) => new Promise((done) => {
-    const mine = slots.map((v, k) => (v === prize ? k : -1)).filter((k) => k >= 0); shown = mine[Math.random() * mine.length | 0];
-    if (!sc) return done();
-    sc.face(wheelFace(im, d.prizes, slots));
-    const { st } = sc, from = st.rot % 360, to = 360 * 7 - (shown + .5) * step + (Math.random() - .5) * step * .5, yaw = st.yaw, pitch = st.pitch, T = calm ? 1 : 7500, t0 = performance.now();
+    reel.classList.remove("done"); fill(REEL.to, prize);
+    // Номер карточки под стрелкой уменьшается, значит сама лента едет вправо.
+    const w = cell(), mid = reel.clientWidth / 2 + half(), a = REEL.from + .5, b = REEL.to + .5 + (Math.random() - .5) * .76, T = calm ? 1 : REEL.ms, t0 = performance.now(); let last = REEL.from;
+    pos = a; place();
     const frame = (now) => {
       if (!alive()) return done();
-      const t = Math.min(1, (now - t0) / T), turnIn = Math.min(1, t * 5);
-      st.rot = from + (to - from) * (1 - Math.pow(1 - t, 3.4)); st.yaw = yaw + (10 - yaw) * turnIn; st.pitch = pitch + (3 - pitch) * turnIn;
-      const past = ((st.rot % step) + step) % step / step;
-      st.flap = past < .16 ? Math.max(st.flap * .6, past / .16 * 22) : st.flap * .7;
-      if (t === 1) st.flap = 0;
-      sc.draw(); t < 1 ? requestAnimationFrame(frame) : done();
+      const t = Math.min(1, Math.max(0, (now - t0) / T)); pos = a + (b - a) * (1 - Math.pow(1 - t, 4));
+      strip.style.transform = `translate3d(${mid - pos * w}px,0,0)`;
+      const k = Math.floor(pos); if (k !== last) { last = k; reelSound.tick(); }
+      if (t < 1) return requestAnimationFrame(frame);
+      const from = pos, s0 = performance.now(); // остановились у края карточки: мягко ставим её по центру
+      const snap = (n2) => { const q = Math.min(1, Math.max(0, (n2 - s0) / 260)); pos = from + (REEL.to + .5 - from) * q * (2 - q); place(); if (q < 1 && alive()) return requestAnimationFrame(snap); win(); reelSound.win(); done(); };
+      requestAnimationFrame(snap);
     };
     requestAnimationFrame(frame);
   });
   const code = (l) => `<button type="button" class="cmdcopy" data-code="${esc(l.code)}"><code>/promo ${esc(l.code)}</code>${ic("copy")}</button>`;
   const draw = (fresh) => {
-    if (!d.auth) { msg.innerHTML = `<h3>Рулетка</h3><p>Войди в аккаунт, чтобы крутить. Приз придёт на твой ник.</p>`; btn.textContent = "Войти"; btn.onclick = () => go("#/login"); return; }
-    const l = d.last, live = l && !l.redeemed && l.expires_at * 1000 > Date.now() + skew, old = (d.pending || []).filter((x) => x.code !== l?.code), p = live && d.prizes.find((x) => x.name === l.prize);
-    msg.innerHTML = (live ? `<div class="won">${p ? `<canvas class="slot" width="36" height="36"></canvas>` : ""}<div><small>${fresh ? "Выпало" : "Твой приз"}</small><h3>${esc(l.prize)}</h3></div></div>
+    if (!d.auth) { msg.innerHTML = `<h3>Открывай раз в сутки</h3><p>Войди в аккаунт, чтобы крутить. Приз придёт на твой ник.</p>`; btn.textContent = "Войти"; btn.onclick = () => go("#/login"); return; }
+    const l = d.last, live = l && !l.redeemed && l.expires_at * 1000 > Date.now() + skew, old = (d.pending || []).filter((x) => x.code !== l?.code);
+    msg.innerHTML = (live ? `<h3>${fresh ? "Выпало" : "Твой приз"}: ${esc(l.prize)}</h3>
         <p>Зайди на сервер как <b>${esc(l.nick)}</b> и напиши в чат до ${new Date(l.expires_at * 1000).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}:</p>${code(l)}`
-      : `<h3>Рулетка</h3><p>${l?.redeemed ? `В прошлый раз выпало: ${esc(l.prize)}.` : "Одно вращение в сутки, бесплатно."}</p>`)
+      : `<h3>Открывай раз в сутки</h3><p>${l?.redeemed ? `В прошлый раз выпало: ${esc(l.prize)}.` : "Одно вращение каждые 24 часа, бесплатно."}</p>`)
       + (old.length ? `<div class="won-old"><small>Ещё не забрано</small>${old.map((x) => `<div><span>${esc(x.prize)}</span>${code(x)}</div>`).join("")}</div>` : "");
-    if (p) slot(msg.querySelector(".slot"), p);
     msg.querySelectorAll("[data-code]").forEach((b) => (b.onclick = () => copyText(`/promo ${b.dataset.code}`, "Команда скопирована")));
     tick();
   };
@@ -1707,7 +1783,7 @@ async function mountWheel(box) {
       const r = await api("/wheel/spin", { method: "POST" });
       await spinTo(r.index);
       d.pending = [r.last, ...(d.pending || [])]; d.last = r.last; d.next_at = r.next_at; busy = false;
-      if (alive()) { if (sc) { sc.face(wheelFace(im, d.prizes, slots, shown)); sc.draw(); } draw(true); }
+      if (alive()) draw(true);
     } catch (e) {
       busy = false; toast(e.message, "warn");
       try { d = await api("/wheel"); } catch {}
@@ -1717,12 +1793,11 @@ async function mountWheel(box) {
   draw();
 }
 
-
-
 function protChart() {
-  const cols = [["1", 2], ["2", 4], ["3", 6], ["4", 8], ["5", 10], ["6–8", null], ["бог ●", 35, "y"], ["бог ●", 40, "r"]];
-  return `<div class="card pchart pop"><div class="pc-h"><b>Максимальная защита по ступеням</b><span class="muted tiny">на ступенях 6–8 растёт быстрее — точные значения смотри в игре</span></div>
-    <div class="pc-bars">${cols.map(([t, v, k]) => `<div class="pc-col ${v ? "" : "unk"} ${k || ""}" style="--v:${v || 22}"><span class="pc-v">${v ?? "?"}</span><i></i><span class="pc-t">${t}</span></div>`).join("")}</div></div>`;
+  // Нагрудники и числа — из Oraxen сервера (brawllegends_sets.yml), путь через Гравитрон.
+  const steps = [["Бравл Таун", 2], ["Адский город", 4], ["Феникс Таун", 6], ["Лайт Таун", 8], ["Гравитрон", 10], ["Тюрьма", 14], ["Пришельцы", 19], ["Город кузнецов", 25], ["Один", 35, "y"], ["Зевс", 40, "r"]];
+  return `<div class="climb pop"><div class="cl-row">${steps.map(([n, v, k], i) => `<div class="cl ${k || ""}" style="--h:${v}">${tx("arm_" + (i + 1), "cl-arm")}<div class="cl-st"><b>${v}</b></div><span>${k ? "бог" : i + 1}</span><small>${esc(n)}</small></div>`).join("")}</div>
+    <div class="cl-notes"><p>${tx("arm_5")}<span>В каждом городе минимум <b>два сета</b> и два меча</span></p><p>${tx("ic_powerpoint")}<span>Города ветки дают эффект <b>I, II, III</b>, сет бога — <b>IV и ульту</b></span></p><p>${tx("arm_10")}<span>Жёлтый путь ведёт к богу с защитой <b>35</b>, красный — <b>40</b></span></p></div></div>`;
 }
 
 function bindRoute() {
