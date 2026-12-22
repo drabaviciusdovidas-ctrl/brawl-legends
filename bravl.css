@@ -400,9 +400,6 @@ body.drawer-open .drawer { transform: none; }
 .abil b { display: block; } .abil small { color: var(--muted); font-weight: 700; font-size: 12.5px; }
 .ab-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--ink); color: var(--yellow); }
 .ab-ic svg.i { width: 20px; height: 20px; }
-.vs { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0; padding: 8px 12px; border: 2px dashed var(--ink); border-radius: 12px; font-weight: 800; }
-.vs span { display: inline-flex; align-items: center; gap: 6px; }
-.vs b { font-family: var(--head); font-size: 26px; color: var(--red); }
 .itemline { text-align: center; font-weight: 900; color: #b8860b; margin: 10px 0 16px; letter-spacing: .5px; }
 
 /* ---------- Города ---------- */

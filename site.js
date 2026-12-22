@@ -61,7 +61,7 @@ const rtag = (r, cls = "") => RANK_TAGS.includes(r.id) ? tagImg("rk_" + r.id, r.
 /* Привилегия и VIP рядом с ником: только вид, прав не даёт. */
 const rankTags = (a, empty = false) => { const r = a?.rank && BL.ranks.find((x) => x.id === a.rank); return (r ? tagImg("rk_" + r.id, r.name) : empty && !a?.role && !a?.vip ? tagImg("rl_player", "Бравлер") : "") + (a?.vip ? tagImg("rk_vip", "VIP") : ""); };
 /* Значки по смыслу берём с сервера; стрелки, крестики и «скопировать» остаются простыми линиями. */
-const IC_TX = { shield: "g_armor", bolt: "ic_powerpoint", crown: "ic_m_pin_crown", safe: "ic_mode_hh", case: "ic_m_pin_case", user: "g_basics", gem: "ic_mode_gg", sparkle: "ic_s_stardrop", warn: "g_quests", info: "g_mystery", coin: "goldcoin", route: "g_pin", tree: "g_pin", book: "ic_u_guide", sword: "ic_m_pin_sword", swords: "ic_mode_vb", star: "ic_mode_bo", heart: "ic_v_heart", check: "check", key: "box_small", target: "ic_mode_hz", gift: "ic_s_stardrop" };
+const IC_TX = { shield: "arm_10", bolt: "ic_powerpoint", crown: "ic_m_pin_crown", safe: "ic_mode_hh", case: "ic_m_pin_case", user: "g_basics", gem: "ic_mode_gg", sparkle: "ic_s_stardrop", warn: "g_quests", info: "g_mystery", coin: "goldcoin", route: "g_pin", tree: "g_pin", book: "ic_u_guide", sword: "ic_m_pin_sword", swords: "ic_mode_vb", star: "ic_mode_bo", heart: "ic_v_heart", check: "check", key: "box_small", target: "ic_mode_hz", gift: "ic_s_stardrop" };
 const ic = (n, cls = "") => IC_TX[n] ? `<img class="i ${cls}" src="${txUrl(IC_TX[n])}" alt="" draggable="false">` : `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ""}</svg>`;
 
 /* =====================  Утилиты  ===================== */
@@ -214,16 +214,15 @@ function nodeDetail(id) {
       </div>
       <div class="callout">${ic("info")}<span>${esc(n.branch.name)}: эффект на этой ступени — уровень ${roman(n.level)}. Каждый следующий город ветки — тот же эффект, но сильнее.</span></div>`;
   } else {
-    const P = BL.pantheons[n.pan]; const rv = BL.gods[n.rival];
+    const P = BL.pantheons[n.pan];
     body = `
       <div class="god-hero${P.img ? " has-img" : ""}" style="--pc:${P.color}${P.img ? `;--pimg:url(media/${P.img}_thumb.jpg)` : ""}">${godEmblem(id, "xl")}<div><div class="pname">${esc(P.name)}</div><div class="gside ${n.side}">${n.side === "weak" ? "Жёлтый путь" : "Красный путь · сильнейший"}</div></div></div>
       <p>${esc(n.text)}</p>
       <div class="stats3"><div>${prot(n.prot, false)}<small>защита</small></div><div>${n.stars ? stars(n.stars) : `<b>${n.tier}</b>`}<small>${n.stars ? "редкость" : "ступень"}</small></div><div><b>IV</b><small>уровень эффекта</small></div></div>
       <div class="dl-h">Способности</div>
-      <div class="abil"><div><span class="ab-ic">${ic("shield")}</span><div><b>${esc(n.armor)}</b><small>эффект брони</small></div></div>
+      <div class="abil"><div><span class="ab-ic">${tx(godItems(id)?.chest?.icon || "arm_10")}</span><div><b>${esc(n.armor)}</b><small>эффект брони</small></div></div>
         <div><span class="ab-ic">${ic("sword")}</span><div><b>${esc(n.sword)}</b><small>эффект меча${n.weapon ? " · " + esc(n.weapon) : ""}</small></div></div>
         <div><span class="ab-ic">${ic("bolt")}</span><div><b>Ульта</b><small><kbd>Shift</kbd> + ${kbdHtml("ПКМ")} мечом бога${n.throwable ? " · ПКМ — метнуть" : ""}</small></div></div></div>
-      <div class="vs"><span>${godEmblem(id, "xs")} ${esc(n.name)}</span><b>${n.side === "weak" ? "&lt;" : "&gt;"}</b><span>${godEmblem(n.rival, "xs")} ${esc(rv.name)}</span></div>
       ${godSetHtml(id)}`;
   }
   const isGoal = load("goal") === id;
@@ -264,7 +263,7 @@ function renderNav() {
   if (me) {
     const av = me.minecraft ? `<img src="${head(me.minecraft.uuid, 30)}" alt="">` : `<img src="logo.png" alt="">`;
     right.innerHTML = `<div class="ume"><button type="button" class="chip-user" aria-haspopup="true" aria-expanded="false">${av}<span>${esc(me.login)}</span><i class="chip-tags">${roleBadge(me.role)}${rankTags(me, true)}</i><svg class="ume-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="ume-m"><a href="#/cabinet">${tx("g_basics")}Кабинет</a>${isStaffAdmin() ? `<a href="#/admin">${tx("g_armor")}Админка</a>` : ""}<button type="button" data-logout>Выйти</button></div></div>`;
+      <div class="ume-m"><a href="#/cabinet">${tx("g_basics")}Кабинет</a>${isStaffAdmin() ? `<a href="#/admin">${tx("ic_m_pin_crown")}Админка</a>` : ""}<button type="button" data-logout>Выйти</button></div></div>`;
     const box = $(".ume", right), btn = $(".chip-user", box);
     btn.onclick = () => btn.setAttribute("aria-expanded", box.classList.toggle("open"));
     $("[data-logout]", box).onclick = logout;
@@ -322,7 +321,7 @@ function featCard(f, i = 0) {
 
 const modeIc = (m) => tx("ic_mode_" + m.tx, "mode-tx");
 const CAT_TX = { team: "ic_mode_gg", ball: "ic_mode_bb", sd: "ic_mode_shd" };
-const FAQ_TX = ["ic_m_gamepad", "ic_u_guide", "g_armor", "titul", "ic_powerpoint", "ic_mode_nk", "ic_v_heart", "g_pin", "ic_m_pin_case", "ic_v_radio", "ic_m_mystery"];
+const FAQ_TX = ["ic_m_gamepad", "ic_u_guide", "arm_10", "titul", "ic_powerpoint", "ic_mode_nk", "ic_v_heart", "g_pin", "ic_m_pin_case", "ic_v_radio", "ic_m_mystery"];
 const tagName = { update: "Обновление", event: "Событие", fix: "Исправление" };
 async function newsList() { try { return await api("/news"); } catch { return []; } }
 function newsCard(n, i) {
@@ -333,7 +332,7 @@ const skeleton = (k = 3) => Array.from({ length: k }, () => `<div class="card sk
 function sectionHead(title, sub, action = "", icon = "") {
   return `<div class="section-h"><div><h2 class="st">${icon ? tx(icon, "sh-tx") : ""}${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}</div>${action}</div>`;
 }
-const HERO_TX = { tree: "g_pin", crown: "arm_10", book: "g_quests", swords: "trophy", star: "ic_s_donate", donate: "ic_s_donate", guide: "ic_u_guide", gift: "s_stardrop", info: "ic_u_quests", sparkle: "g_mystery", map: "g_pin" };
+const HERO_TX = { admin: "ic_m_pin_crown", tree: "g_pin", crown: "arm_10", book: "g_quests", swords: "trophy", star: "ic_s_donate", donate: "ic_s_donate", guide: "ic_u_guide", gift: "s_stardrop", info: "ic_u_quests", sparkle: "g_mystery", map: "g_pin" };
 function pageHero(kicker, title, text, icon, color = "#ffc93c") {
   const t = HERO_TX[icon];
   return `<section class="phero" style="--pc:${color}"><div class="phero-coins">${tx("goldcoin")}${tx("starcoin")}${tx("gravicoin")}${tx("stardrop")}</div><div class="wrap phero-in">
@@ -464,7 +463,7 @@ const pages = {
     <section class="section"><div class="wrap">
       ${sectionHead("Что тебя ждёт", "Всё, что уже работает на сервере", "", "ic_s_stardrop")}
       <div class="grid g3">${[
-        { title: "Дерево веток", color: "#2f8bff", icon: "tree", tx: "g_armor", href: "#/tree", text: `${cityCount} городов: ствол из 4 ступеней, 4 хаба и 8 веток, каждая делится на два пути.` },
+        { title: "Дерево веток", color: "#2f8bff", icon: "tree", tx: "g_pin", href: "#/tree", text: `${cityCount} городов: ствол из 4 ступеней, 4 хаба и 8 веток, каждая делится на два пути.` },
         { title: "16 богов", color: "#ffc93c", icon: "crown", tx: "titul", href: "#/gods", text: "Олимп, Египет, Асгард и Подземное царство. Защита до 40 и ульта на Shift + ПКМ." },
         { title: "Режимы Brawl Stars", color: "#ff4d5e", icon: "swords", tx: "ic_mode_gg", href: "#/modes", text: `Захват кристаллов, Броулбол, Нокаут и ещё ${BL.modes.filter((m) => m.cmd).length - 3} режима с кубками — /game.` },
         { title: "Эффекты веток", color: "#a259ff", icon: "bolt", tx: "ic_powerpoint", href: "#/guide?armor", text: "Уровни I–IV: каждый город ветки усиливает её способность, бог даёт ульту." },
@@ -522,7 +521,7 @@ const pages = {
       </div>
     </div></section>
     <section class="section" style="padding-top:0"><div class="wrap">
-      ${sectionHead("Как растёт броня", "Защита полного сета на каждой ступени", "", "g_armor")}
+      ${sectionHead("Как растёт броня", "Защита полного сета на каждой ступени", "", "arm_10")}
       ${protChart()}
     </div></section>`;
     const sc = $("#treeScroll"); enableDragScroll(sc);
@@ -567,7 +566,7 @@ const pages = {
       <div class="grid g4">${BL.trunk.map((c, i) => `<button class="card city pop lift" data-node="t${c.tier}" style="--d:${i * 50}ms"><div class="pic" style="background-image:url(media/${c.img}_thumb.jpg)"><span class="tier">Ступень ${c.tier}</span><span class="pic-prot">${prot(c.prot)}</span></div><div class="body"><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p><div class="chips">${c.sets.map((s) => `<span class="chip b">${esc(s)}</span>`).join("")}</div></div></button>`).join("")}</div>
       ${BL.hubs.map((h) => `
       <div class="hub-block" style="--c:${h.color}">
-        <button class="hub-banner" data-node="${h.id}" style="background-image:url(media/${h.img}.jpg)"><span class="hb-in"><span class="tier">Ступень 5 · хаб</span><b class="st">${esc(h.name)}</b><small>${esc(h.text)}</small><span class="chips">${h.sets.map((s) => `<span class="chip b">${esc(s)}</span>`).join("")}<span class="chip">${ic("shield")} ${esc(h.prot)}</span></span></span></button>
+        <button class="hub-banner" data-node="${h.id}" style="background-image:url(media/${h.img}.jpg)"><span class="hb-in"><span class="tier">Ступень 5 · хаб</span><b class="st">${esc(h.name)}</b><small>${esc(h.text)}</small><span class="chips">${h.sets.map((s) => `<span class="chip b">${esc(s)}</span>`).join("")}<span class="chip">Защита ${esc(h.prot)}</span></span></span></button>
         ${h.branches.map((b) => `<div class="branch-row"><div class="br-name">${esc(b.name)}</div><div class="br-cities">${b.cities.map((c, i) => cityTile(c, h, i + 1, b.id, i)).join(`<span class="br-arr">${ic("arrow")}</span>`)}<span class="br-arr">${ic("arrow")}</span><div class="br-gods"><button data-node="${b.weak}" class="y">${godEmblem(b.weak, "xs")}${esc(BL.gods[b.weak].name)}</button><button data-node="${b.strong}" class="r">${godEmblem(b.strong, "xs")}${esc(BL.gods[b.strong].name)}</button></div></div></div>`).join("")}
       </div>`).join("")}
     </div></section>`;
@@ -579,7 +578,7 @@ const pages = {
     let q = location.hash.split("?")[1]; q = OLD[q] || q;
     const ch = [
       ["start", "Как зайти", "ic_m_gamepad"], ["first", "Первые шаги", "ic_m_train"], ["earn", "Как заработать", "ic_u_coins"],
-      ["armor", "Броня и боги", "g_armor"], ["road", "Дорога и карта", "g_pin"], ["gear", "Снаряжение", "ic_powerpoint"],
+      ["armor", "Броня и боги", "arm_10"], ["road", "Дорога и карта", "g_pin"], ["gear", "Снаряжение", "ic_powerpoint"],
       ["modes", "Режимы, клубы, дуэли", "ic_mode_gg"], ["tips", "Полезное", "ic_u_guide"],
     ];
     const cmd = (c) => `<kbd class="cmd">${esc(c)}</kbd>`;
@@ -901,7 +900,7 @@ const pages = {
         ${skinCardHtml()}
         <div class="card pop"><h3 class="ch">${tx("s_shop", "ch-tx")}Мои покупки</h3><div id="myOrders" class="orders"><div class="sk"><i></i><i></i></div></div></div>
         <form class="card pop" id="pwf" novalidate>
-          <h3 class="ch">${ic("shield")}Сменить пароль</h3>
+          <h3 class="ch">${ic("user")}Сменить пароль</h3>
           <div class="grid g2"><div class="field"><label for="old">Текущий пароль</label><input id="old" type="password" autocomplete="current-password"></div>
           <div class="field"><label for="npw">Новый пароль</label><input id="npw" type="password" autocomplete="new-password"></div></div>
           <div class="form-error" id="perr" hidden></div>
@@ -927,10 +926,10 @@ const pages = {
     try { me = await api("/me"); } catch { return go("#/login"); }
     renderNav();
     if (!isStaffAdmin()) {
-      view.innerHTML = `<section class="section"><div class="wrap narrow"><div class="card empty-st">${ic("shield")}Админка доступна только команде проекта.</div></div></section>`;
+      view.innerHTML = `<section class="section"><div class="wrap narrow"><div class="card empty-st">${ic("crown")}Админка доступна только команде проекта.</div></div></section>`;
       return;
     }
-    view.innerHTML = `${pageHero(ROLES[me.role], "Админка", "Игроки, заказы, цены, рулетка, новости и лаунчер в одном месте.", "shield", me.role === "owner" ? "#ff5d73" : "#ffc93c")}
+    view.innerHTML = `${pageHero(ROLES[me.role], "Админка", "Игроки, заказы, цены, рулетка, новости и лаунчер в одном месте.", "admin", me.role === "owner" ? "#ff5d73" : "#ffc93c")}
     <section class="section"><div class="wrap" id="adm">${skeleton(3)}</div></section>`;
     let D;
     try { D = await api("/admin/overview"); } catch (ex) { $("#adm").innerHTML = `<div class="card empty-st">${ic("warn")}${esc(ex.message)}</div>`; return; }
@@ -948,7 +947,7 @@ const pages = {
         <textarea class="an-text" rows="3" placeholder="Текст новости" maxlength="2000">${esc(n.text)}</textarea>
         <div class="adm-news-act"><button class="btn ghost sm" data-up="${i}" ${i === 0 ? "disabled" : ""}>↑</button><button class="btn ghost sm" data-down="${i}" ${i === news.length - 1 ? "disabled" : ""}>↓</button><button class="btn ghost sm danger" data-del="${i}">Удалить</button></div>
       </div>`).join("") || `<p class="muted">Новостей нет — добавь первую.</p>`;
-    const TABS = [["home", "Обзор", "trophy"], ["players", "Игроки", "g_basics"], ["orders", "Заказы", "goldcoin"], ["shop", "Цены", "s_shop"], ["wheel", "Рулетка", "box_small"], ["promo", "Промокоды", "titul"], ["game", "Сервер", "ic_m_gamepad"], ["news", "Новости", "ic_u_quests"], ["site", "Сайт", "g_quests"], ["launcher", "Лаунчер", "ic_powerpoint"], ["staff", "Команда", "g_armor"], ["log", "Журнал", "ic_u_guide"]];
+    const TABS = [["home", "Обзор", "trophy"], ["players", "Игроки", "g_basics"], ["orders", "Заказы", "goldcoin"], ["shop", "Цены", "s_shop"], ["wheel", "Рулетка", "box_small"], ["promo", "Промокоды", "titul"], ["game", "Сервер", "ic_m_gamepad"], ["news", "Новости", "ic_u_quests"], ["site", "Сайт", "g_quests"], ["launcher", "Лаунчер", "ic_powerpoint"], ["staff", "Команда", "g_basics"], ["log", "Журнал", "ic_u_guide"]];
     const pane = (id, html) => `<div class="ap" data-ap="${id}" hidden>${html}</div>`;
     $("#adm").innerHTML = `<div class="adm-wrap"><nav class="adm-tabs" aria-label="Разделы админки">${TABS.map(([id, n, t]) => `<button type="button" data-at="${id}">${tx(t)}<span>${n}</span></button>`).join("")}</nav><div class="adm-main">
       ${pane("home", `<div id="stBox">${skeleton(2)}</div>`)}
@@ -991,7 +990,7 @@ const pages = {
       ${pane("launcher", `<div class="card pop"><h3 class="ch">${ic("bolt")}Лаунчер <small class="muted">тексты, объявление и свои окна — лаунчер подхватит при запуске</small></h3>
         <div id="lcBox">${skeleton(1)}</div>
       </div>`)}
-      ${pane("staff", `<div class="card pop"><h3 class="ch">${ic("shield")}Команда проекта</h3>
+      ${pane("staff", `<div class="card pop"><h3 class="ch">${ic("user")}Команда проекта</h3>
             <div id="stList">${staffHtml(D.staff)}</div>
             <form class="adm-row" id="stForm"><input id="stNick" placeholder="Ник игрока" maxlength="32"><select id="stRole">${["helper", "sthelper", "moder", "stmoder", "builder", "stbuilder", "admin", "curator", "tadmin", "owner"].map((k) => `<option value="${k}">${ROLES[k]}</option>`).join("")}</select><button class="btn blue sm">Назначить</button></form><div class="form-error" id="stErr" hidden></div>
             ${owner ? "" : `<p class="hint">Роль того, кто не ниже тебя по званию, меняет только Создатель.</p>`}
