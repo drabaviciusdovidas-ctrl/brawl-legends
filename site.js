@@ -255,11 +255,19 @@ function setGoal(id) {
 }
 
 /* =====================  Шапка  ===================== */
+async function logout() { try { await api("/auth/logout", { method: "POST" }); } catch {} token = null; me = null; save("token", null); renderNav(); go("#/"); }
+const closeUme = () => { $(".ume.open")?.classList.remove("open"); $(".ume .chip-user")?.setAttribute("aria-expanded", "false"); };
+document.addEventListener("click", (e) => { if (!e.target.closest(".ume") || e.target.closest(".ume-m a")) closeUme(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeUme(); });
 function renderNav() {
   const right = $("#navRight");
   if (me) {
     const av = me.minecraft ? `<img src="${head(me.minecraft.uuid, 30)}" alt="">` : `<img src="logo.png" alt="">`;
-    right.innerHTML = `${isStaffAdmin() ? `<a class="btn sm admin-btn" href="#/admin" title="Админка">${ic("shield")}<span>Админка</span></a>` : ""}<a class="chip-user${me.role ? " staff r-" + me.role : ""}" href="#/cabinet">${av}<span>${esc(me.login)}</span><i class="chip-tags">${roleBadge(me.role)}${rankTags(me, true)}</i></a>`;
+    right.innerHTML = `<div class="ume"><button type="button" class="chip-user" aria-haspopup="true" aria-expanded="false">${av}<span>${esc(me.login)}</span><i class="chip-tags">${roleBadge(me.role)}${rankTags(me, true)}</i><svg class="ume-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="ume-m"><a href="#/cabinet">${tx("g_basics")}Кабинет</a>${isStaffAdmin() ? `<a href="#/admin">${tx("g_armor")}Админка</a>` : ""}<button type="button" data-logout>Выйти</button></div></div>`;
+    const box = $(".ume", right), btn = $(".chip-user", box);
+    btn.onclick = () => btn.setAttribute("aria-expanded", box.classList.toggle("open"));
+    $("[data-logout]", box).onclick = logout;
   } else {
     right.innerHTML = `<a class="btn ghost sm" href="#/login">Войти</a><a class="btn sm" href="#/register">Регистрация</a>`;
   }
@@ -881,7 +889,7 @@ const pages = {
           <div><span>С нами с</span><b>${since}</b></div>
           <div><span>Ник в игре</span><b>${esc(me.game_name || me.login)}</b></div>
         </div>
-        ${isStaffAdmin() ? `<a class="btn wide admin-btn" style="margin-top:18px" href="#/admin">${ic("shield")}Админ-панель</a>` : ""}
+        ${isStaffAdmin() ? `<a class="btn blue wide" style="margin-top:18px" href="#/admin">Админка</a>` : ""}
         <a class="btn wide" style="margin-top:18px" href="${SITE.launcher}">${ic("download")}Скачать лаунчер</a>
         <button class="btn ghost wide" style="margin-top:10px" id="logout">Выйти</button>
       </aside>
@@ -902,7 +910,7 @@ const pages = {
         </form>
       </div>
     </div></div></section>`;
-    $("#logout").onclick = async () => { try { await api("/auth/logout", { method: "POST" }); } catch {} token = null; me = null; save("token", null); renderNav(); go("#/"); };
+    $("#logout").onclick = logout;
     $("#pwf").addEventListener("submit", async (e) => {
       e.preventDefault(); const err = $("#perr"); err.hidden = true; $("#psub").disabled = true;
       try {
