@@ -709,25 +709,39 @@ const pages = {
 
   rewards() {
     const q = location.hash.split("?")[1];
-    view.innerHTML = `${pageHero("Каждый день", "Награды", "Подарки дня, кейсы, боевой пропуск и рыбалка — всё, что даёт ресурсы помимо фарма в городах.", "gift", "#ff5ec7")}
+    const ways = [
+      ["#ff5ec7", ic("gift"), "Подарки дня", "Один подарок в день, семь дней по кругу: монеты, старкоины, ключи и стардроп.", "/подарки"],
+      ["#ffc93c", ic("target"), "Рулетка", "Раз в 24 часа крути рулетку внизу этой страницы.", "", "wheel"],
+      ["#4cd964", tx("trophy"), "Бравлер дня", "Очки за победы в автоивентах и голы в Броулболе. В 00:00 (МСК) трое лучших получают 1000 монет + 30 старкоинов, 600 + 20 и 300 + 10.", "/bday"],
+      ["#ff8a3d", ic("crown"), "Путь к славе", "Кубки за победы в мини-играх. 42 этапа: монеты, старкоины, ключи и ресурсы.", "/путь-славы", "glory"],
+      ["#2f8bff", ic("star"), "BrawlPass", "Задания дня и недели, награды по уровням сезона.", "/bp"],
+      ["#a259ff", tx("goldcoin"), "Промокоды", "Коды выходят в Discord и Telegram. Вводи их в игре.", "/promo код"],
+      ["#2fd9c8", tx("s_hook"), "Рыбалка", "Шесть удочек бравлеров, от Шелли до Леона.", "", "fish"],
+    ];
+    view.innerHTML = `${pageHero("Каждый день", "Награды", "Всё, за что на сервере дают награды, и ежедневная рулетка.", "gift", "#ff5ec7")}
     <section class="section"><div class="wrap">
+      ${sectionHead("За что дают награды", "")}
+      <div class="grid g3 rw-ways">${ways.map(([c, i, t, d, cmd, to]) => `<div class="card case pop lift" style="--c:${c}"><span class="case-ic ${i.startsWith("<svg") ? "" : "tx-ic"}">${i}</span><h3>${t}</h3><p class="muted">${d}</p>${cmd ? `<p><kbd class="cmd">${cmd}</kbd></p>` : ""}${to ? `<button type="button" class="btn blue sm" data-to="${to}">Показать</button>` : ""}</div>`).join("")}</div>
       ${sectionHead("Подарки дня", "<kbd class='cmd'>/подарки</kbd> · <kbd class='cmd'>/gifts</kbd> · <kbd class='cmd'>/daily</kbd>")}
       <div class="card gift-board pop"><div class="gift-row big">${BL.gifts.map((g, i) => giftCard(g, i)).join("")}</div>
         <div class="gift-rules"><span>${ic("check")}Один подарок в календарный день</span><span>${ic("check")}Пропуск не сжигает серию</span><span>${ic("check")}После 7-го дня — по кругу</span></div></div>
-      ${sectionHead("Кейсы", "")}
-      <div class="grid g3">
-        <div class="card case pop lift" style="--c:#2f8bff"><span class="case-ic tx-ic">${tx("g_mystery")}</span><h3>Ежедневный кейс</h3><p class="muted">Ключ — в подарке 3-го дня («Большой ящик») и в <kbd class="cmd">/freekeys</kbd> раз в 12 часов. Открывать — <kbd class="cmd">/gps</kbd> → «Кейсы».</p></div>
+      ${sectionHead("Кейсы", "Открывать — <kbd class='cmd'>/gps</kbd> → «Кейсы»")}
+      <div class="grid g2">
+        <div class="card case pop lift" style="--c:#2f8bff"><span class="case-ic tx-ic">${tx("g_mystery")}</span><h3>Ежедневный кейс</h3><p class="muted">Ключ — в подарке 3-го дня («Большой ящик»), на «Пути к славе» и в рулетке.</p></div>
         <div class="card case pop lift" style="--c:#ffc93c"><span class="case-ic tx-ic">${tx("titul")}</span><h3>Кейс с титулами</h3><p class="muted">Ключ — в подарке 7-го дня («Мегаящик»). Титулы показываются рядом с ником.</p></div>
-        <div class="card case pop lift" style="--c:#ff5ec7"><span class="case-ic tx-ic">${tx("trophy")}</span><h3>BrawlPass</h3><p class="muted">Задания дня и недели, награды по уровням сезона — <kbd class="cmd">/bp</kbd>.</p></div>
-        <div class="card case pop lift" style="--c:#4cd964"><span class="case-ic tx-ic">${tx("titul")}</span><h3>Бравлер дня</h3><p class="muted">Очки за победы в автоивентах и голы в Броулболе. В 00:00 (МСК) трое лучших получают награду: 1000 монет + 30 старкоинов, 600 + 20, 300 + 10. Топ — <kbd class="cmd">/bday</kbd>.</p></div>
-        <div class="card case pop lift" style="--c:#a259ff"><span class="case-ic tx-ic">${tx("goldcoin")}</span><h3>Промокоды</h3><p class="muted">Следи за новостями в Discord и Telegram и вводи коды: <kbd class="cmd">/promo код</kbd>.</p></div>
       </div>
+      <div id="glory">${sectionHead("Путь к славе", "Кубки дают за победы в мини-играх, награды забираются по порядку")}</div>
+      <div class="card pop"><div class="glory-list">${BL.glory.map(([c, r], i) => `<div class="glory-row"><span class="gl-n">${i + 1}</span><span class="gl-c">${tx("trophy")}${c.toLocaleString("ru-RU")}</span><b>${r}</b></div>`).join("")}</div></div>
       <div id="fish">${sectionHead("Рыбалка", "Удочки бравлеров — покупаются по очереди, без крафта")}</div>
       <div class="card pop">${rodsHtml()}<p class="muted tiny" style="margin:12px 0 0">Ловля — ${kbdHtml("ЛКМ")}. Удочки неразрушаемые, на них ванильные чары.</p></div>
+      <div id="wheel">${sectionHead("Рулетка", "Одно вращение каждые 24 часа, бесплатно")}</div>
+      <div class="card wheel-card pop" id="wheelBox"><p class="muted">Загружаем рулетку…</p></div>
     </div></section>`;
-    if (q === "fish") setTimeout(() => $("#fish").scrollIntoView({ block: "start" }), 30);
+    const show = (id) => $("#" + id)?.scrollIntoView({ block: "start", behavior: q ? "auto" : "smooth" });
+    $$("[data-to]").forEach((b) => (b.onclick = () => show(b.dataset.to)));
+    if (["fish", "glory", "wheel"].includes(q)) setTimeout(() => show(q), 30);
+    mountWheel($("#wheelBox"));
   },
-
   // Раздела «Команды» больше нет: старые ссылки ведут в гайд.
   commands() { location.replace("#/guide"); },
 
@@ -1535,6 +1549,154 @@ function godCard(id, i = 0) {
 function warpsHtml() { return `<div class="warp-grid">${(BL.warps || []).map((n) => `<button class="warp" data-copy="/gps" onclick="copyText(this.dataset.copy, 'Скопировано: /gps')"><b>${esc(n)}</b><code>/gps</code></button>`).join("")}</div>`; }
 function giftCard(g, i, mini = false) {
   return `<div class="gift ${g.big ? "big" : ""} ${mini ? "mini" : ""} pop" style="--d:${i * 40}ms"><span class="gd">День ${g.day}</span><span class="gi gi-${g.icon}">${{ coin: tx("goldcoin"), star: tx("starcoin"), drop: tx("stardrop"), crown: tx("titul") }[g.icon] || ic(g.icon)}</span><b>${esc(g.title)}</b>${mini ? "" : `<small>${esc(g.sub)}</small>`}</div>`;
+}
+
+/* =====================  Рулетка наград  =====================
+   3D-модель колеса из казино сервера (tx/wheel/wheel.json), предметы — текстуры ресурспака. */
+const WHEEL_DIR = "tx/wheel/";
+const WHEEL_SLOTS = 12; // столько секторов у модели
+const WHEEL_DIGITS = ["01110100011000110001100011000101110", "00100011000010000100001000010001110", "01110100010000100110010001000111111", "01110100010000100110000011000101110", "00011001010100110001111110000100001", "11111100001111000001000011000101110", "00110010001000011110100011000101110", "11111100010000100010001000010000100", "01110100011000101110100011000101110", "01110100011000101111000010001001100"].map((d) => d.padStart(35, "0"));
+function pixNum(c, num, x, y, s = 1) { // цифры как в игре: белые с тёмным краем, x — середина, y — верх
+  const t = String(num), w = t.length * 6 - 1, put = (ox, oy, col) => { c.fillStyle = col; [...t].forEach((ch, k) => { const m = WHEEL_DIGITS[ch]; for (let i = 0; i < 35; i++) if (m[i] === "1") c.fillRect(ox + (k * 6 + i % 5) * s, oy + (i / 5 | 0) * s, s, s); }); };
+  const l = x - w * s / 2; [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]].forEach(([a, b]) => put(l + a * s, y + b * s, "#2a1420")); put(l, y, "#ffffff");
+}
+const wheelImgs = (() => { let p; return () => p ||= Promise.all(["wheel", "hub", "coin", "coins", "star", "drop", "box"].map((n) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok([n, i]); i.onerror = no; i.src = `${WHEEL_DIR}${n}.png`; }))).then(Object.fromEntries); })();
+// Предмет приза. Чем больше число, тем больше предметов в кучке.
+function wheelItem(c, im, p, x, y) {
+  const n = parseInt(p.name, 10) || 0, d = (i, dx, dy) => c.drawImage(i, Math.round(x - i.width / 2 + dx), Math.round(y - i.height / 2 + dy));
+  if (p.icon === "drop") return d(im.drop, 0, 0);
+  if (p.icon === "key") return d(im.box, 0, 0);
+  if (p.icon === "coin") return n >= 500 ? d(im.coins, 0, 0) : d(im.coin, 0, 0);
+  if (n >= 50) { d(im.star, -2, -2); d(im.star, 0, 0); d(im.star, 2, 2); } else d(im.star, 0, 0);
+}
+// 12 секторов: сначала каждый приз по разу, остальные места — самым частым.
+function wheelLayout(prizes) {
+  const order = prizes.map((p, i) => i).sort((a, b) => prizes[b].chance - prizes[a].chance), left = prizes.map((_, i) => i);
+  for (let k = 0; left.length < WHEEL_SLOTS; k++) left.push(order[k % order.length]);
+  const out = []; // одинаковые не стоят рядом
+  while (left.length) { const rest = (v) => left.filter((x) => x === v).length; const free = left.filter((v) => v !== out.at(-1) && (left.length > 1 || v !== out[0])); const v = (free.length ? free : left).sort((a, b) => rest(b) - rest(a) || a - b)[0]; out.push(v); left.splice(left.indexOf(v), 1); }
+  return out;
+}
+function wheelFace(im, prizes, slots, win = -1) {
+  const S = 4, cv = document.createElement("canvas"); cv.width = cv.height = 256 * S;
+  const c = cv.getContext("2d"); c.imageSmoothingEnabled = false; c.scale(S, S);
+  c.drawImage(im.wheel, 0, 0, 256, 256, 0, 0, 256, 256);
+  slots.forEach((pi, k) => {
+    const p = prizes[pi], num = parseInt(p.name, 10);
+    c.save(); c.translate(128, 128); c.rotate((k + .5) * Math.PI / 6);
+    if (num) { pixNum(c, num, 0, -119, 2); wheelItem(c, im, p, 0, -83); } else wheelItem(c, im, p, 0, -92);
+    c.restore();
+    if (win >= 0 && win !== k) { c.save(); c.translate(128, 128); c.rotate(k * Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 128, -Math.PI / 2, -Math.PI / 3); c.closePath(); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(20,6,24,.62)"; c.fill(); c.restore(); }
+  });
+  return cv;
+}
+// Маленький WebGL-просмотрщик: модель из ~300 граней, рисуем только когда что-то меняется.
+async function wheelScene(canvas, im) {
+  const model = await (await fetch(`${WHEEL_DIR}wheel.json`)).json();
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) throw new Error("webgl");
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec3 p;attribute vec2 u;attribute float s;uniform mat4 m;varying vec2 v;varying float l;void main(){v=u;l=s;gl_Position=m*vec4(p,1.);}"));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;uniform sampler2D t;varying vec2 v;varying float l;void main(){vec4 c=texture2D(t,v);if(c.a<.5)discard;gl_FragColor=vec4(c.rgb*l,1.);}"));
+  gl.linkProgram(pr); gl.useProgram(pr); gl.enable(gl.DEPTH_TEST);
+  const parts = {};
+  for (const [name, quads] of Object.entries(model)) {
+    const by = [[], [], []];
+    for (const q of quads) for (const i of [0, 3, 2, 0, 2, 1]) by[q[0]].push(q[2 + i * 3], q[3 + i * 3], q[4 + i * 3], q[14 + i * 2], q[15 + i * 2], q[1]);
+    parts[name] = by.map((a) => { if (!a.length) return null; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return { b, n: a.length / 6 }; });
+  }
+  const tex = [0, 1, 2].map(() => gl.createTexture());
+  const load = (k, src, smooth) => { gl.bindTexture(gl.TEXTURE_2D, tex[k]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (smooth) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, smooth ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, smooth ? gl.LINEAR : gl.NEAREST); };
+  load(0, im.wheel); load(1, im.hub, true);
+  const mul = (a, b) => { const o = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[i * 4 + j] += b[i * 4 + k] * a[k * 4 + j]; return o; };
+  const move = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+  const turn = (ax, d) => { const a = d * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return ax === "x" ? [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1] : ax === "y" ? [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1] : [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
+  const at = (x, y, z, m) => mul(move(x, y, z), mul(m, move(-x, -y, -z)));
+  const loc = (n) => gl.getUniformLocation(pr, n), A = ["p", "u", "s"].map((n) => gl.getAttribLocation(pr, n)); A.forEach((a) => gl.enableVertexAttribArray(a));
+  const st = { rot: 0, flap: 0, yaw: 26, pitch: 7 };
+  const draw = () => {
+    const w = Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio || 1)), h = Math.round(canvas.clientHeight * Math.min(2, devicePixelRatio || 1)); if (!w || !h) return;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const f = 1 / Math.tan(11 * Math.PI / 180), n = 10, z = 200, proj = [f * h / w, 0, 0, 0, 0, f, 0, 0, 0, 0, (z + n) / (n - z), -1, 0, 0, 2 * z * n / (n - z), 0];
+    const view = mul(proj, mul(move(0, 0, -57), mul(turn("x", st.pitch), mul(turn("y", 180 - st.yaw), move(-8, -7.1, -8)))));
+    const one = (part, m, only) => { gl.uniformMatrix4fv(loc("m"), false, new Float32Array(m)); parts[part].forEach((b, k) => { if (!b || (only && !only.includes(k))) return; gl.bindTexture(gl.TEXTURE_2D, tex[k]); gl.bindBuffer(gl.ARRAY_BUFFER, b.b); [[3, 0], [2, 12], [1, 20]].forEach(([s, o], i) => gl.vertexAttribPointer(A[i], s, gl.FLOAT, false, 24, o)); gl.drawArrays(gl.TRIANGLES, 0, b.n); }); };
+    one("stand", view); one("rotor", mul(view, at(8, 8, 8, turn("z", st.rot))), [0, 2]); one("rotor", view, [1]); one("pointer", mul(view, at(8, 17.2, 7.4, turn("z", st.flap))));
+  };
+  return { st, draw, face: (cv) => load(2, cv, true) };
+}
+async function mountWheel(box) {
+  let d, im; const alive = () => document.body.contains(box);
+  try { [d, im] = await Promise.all([api("/wheel"), wheelImgs()]); if (!d.enabled) throw 0; }
+  catch { if (alive()) box.innerHTML = `<p class="muted">Рулетка сейчас недоступна. Обнови страницу через минуту.</p>`; return; }
+  if (!alive()) return;
+  const slots = wheelLayout(d.prizes), step = 360 / WHEEL_SLOTS, skew = d.now * 1000 - Date.now(), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  box.innerHTML = `<div class="wheel-stage"><canvas id="wheelCv" role="img" aria-label="Колесо призов из казино сервера"></canvas></div>
+    <div class="wheel-side"><div id="wheelMsg" aria-live="polite"></div><button type="button" class="btn" id="wheelGo">Крутить</button>
+      <div class="inv"><div class="inv-t">Что может выпасть</div><div class="inv-grid">${d.prizes.map((p, i) => `<div class="inv-cell" data-tip="${esc(p.name)}"><canvas class="slot" data-i="${i}" width="36" height="36"></canvas><span>${String(p.chance).replace(".", ",")}%</span></div>`).join("")}</div></div></div>`;
+  const slot = (cv, p) => { const c = cv.getContext("2d"), n = parseInt(p.name, 10); c.clearRect(0, 0, 36, 36); wheelItem(c, im, p, 18, 18); if (n) pixNum(c, n, 34 - (String(n).length * 6 - 1) / 2, 27); };
+  box.querySelectorAll(".inv .slot").forEach((cv) => slot(cv, d.prizes[cv.dataset.i]));
+  const canvas = $("#wheelCv"), msg = $("#wheelMsg"), btn = $("#wheelGo");
+  let sc = null, busy = false, shown = null;
+  try { sc = await wheelScene(canvas, im); sc.face(wheelFace(im, d.prizes, slots)); sc.st.rot = -step / 2; sc.draw(); } catch { canvas.parentNode.hidden = true; box.classList.add("flat"); }
+  if (!alive()) return;
+  if (sc) {
+    const ro = new ResizeObserver(() => (alive() ? busy || sc.draw() : ro.disconnect())); ro.observe(canvas);
+    if (!calm) canvas.onpointermove = (e) => { if (busy) return; const r = canvas.getBoundingClientRect(); sc.st.yaw = 26 - ((e.clientX - r.left) / r.width - .5) * 50; sc.st.pitch = 7 + ((e.clientY - r.top) / r.height - .5) * 14; requestAnimationFrame(sc.draw); };
+  }
+  // Штыри на ободе задевают стрелку: она отклоняется и возвращается.
+  const spinTo = (prize) => new Promise((done) => {
+    const mine = slots.map((v, k) => (v === prize ? k : -1)).filter((k) => k >= 0); shown = mine[Math.random() * mine.length | 0];
+    if (!sc) return done();
+    sc.face(wheelFace(im, d.prizes, slots));
+    const { st } = sc, from = st.rot % 360, to = 360 * 7 - (shown + .5) * step + (Math.random() - .5) * step * .5, yaw = st.yaw, pitch = st.pitch, T = calm ? 1 : 7500, t0 = performance.now();
+    const frame = (now) => {
+      if (!alive()) return done();
+      const t = Math.min(1, (now - t0) / T), turnIn = Math.min(1, t * 5);
+      st.rot = from + (to - from) * (1 - Math.pow(1 - t, 3.4)); st.yaw = yaw + (10 - yaw) * turnIn; st.pitch = pitch + (3 - pitch) * turnIn;
+      const past = ((st.rot % step) + step) % step / step;
+      st.flap = past < .16 ? Math.max(st.flap * .6, past / .16 * 22) : st.flap * .7;
+      if (t === 1) st.flap = 0;
+      sc.draw(); t < 1 ? requestAnimationFrame(frame) : done();
+    };
+    requestAnimationFrame(frame);
+  });
+  const code = (l) => `<button type="button" class="cmdcopy" data-code="${esc(l.code)}"><code>/promo ${esc(l.code)}</code>${ic("copy")}</button>`;
+  const draw = (fresh) => {
+    if (!d.auth) { msg.innerHTML = `<h3>Рулетка</h3><p>Войди в аккаунт, чтобы крутить. Приз придёт на твой ник.</p>`; btn.textContent = "Войти"; btn.onclick = () => go("#/login"); return; }
+    const l = d.last, live = l && !l.redeemed && l.expires_at * 1000 > Date.now() + skew, old = (d.pending || []).filter((x) => x.code !== l?.code), p = live && d.prizes.find((x) => x.name === l.prize);
+    msg.innerHTML = (live ? `<div class="won">${p ? `<canvas class="slot" width="36" height="36"></canvas>` : ""}<div><small>${fresh ? "Выпало" : "Твой приз"}</small><h3>${esc(l.prize)}</h3></div></div>
+        <p>Зайди на сервер как <b>${esc(l.nick)}</b> и напиши в чат до ${new Date(l.expires_at * 1000).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}:</p>${code(l)}`
+      : `<h3>Рулетка</h3><p>${l?.redeemed ? `В прошлый раз выпало: ${esc(l.prize)}.` : "Одно вращение в сутки, бесплатно."}</p>`)
+      + (old.length ? `<div class="won-old"><small>Ещё не забрано</small>${old.map((x) => `<div><span>${esc(x.prize)}</span>${code(x)}</div>`).join("")}</div>` : "");
+    if (p) slot(msg.querySelector(".slot"), p);
+    msg.querySelectorAll("[data-code]").forEach((b) => (b.onclick = () => copyText(`/promo ${b.dataset.code}`, "Команда скопирована")));
+    tick();
+  };
+  const tick = () => {
+    if (busy || !d.auth) return;
+    const left = Math.ceil(d.next_at - (Date.now() + skew) / 1000), p = (x) => String(x).padStart(2, "0");
+    btn.disabled = left > 0;
+    btn.textContent = left > 0 ? `Снова через ${p(Math.floor(left / 3600))}:${p(Math.floor(left / 60) % 60)}:${p(left % 60)}` : "Крутить";
+  };
+  const timer = setInterval(() => (alive() ? tick() : clearInterval(timer)), 1000);
+  btn.onclick = async () => {
+    if (busy) return;
+    busy = true; btn.disabled = true; btn.textContent = "Крутится…";
+    try {
+      const r = await api("/wheel/spin", { method: "POST" });
+      await spinTo(r.index);
+      d.pending = [r.last, ...(d.pending || [])]; d.last = r.last; d.next_at = r.next_at; busy = false;
+      if (alive()) { if (sc) { sc.face(wheelFace(im, d.prizes, slots, shown)); sc.draw(); } draw(true); }
+    } catch (e) {
+      busy = false; toast(e.message, "warn");
+      try { d = await api("/wheel"); } catch {}
+      if (alive()) draw();
+    }
+  };
+  draw();
 }
 
 function rodsHtml() {
