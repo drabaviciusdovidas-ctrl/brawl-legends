@@ -28,7 +28,6 @@ html, body { margin: 0; }
 body {
   font-family: var(--body); font-weight: 500; color: #fff; min-height: 100vh;
   background:
-    repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 22px, transparent 22px 44px),
     radial-gradient(1200px 600px at 50% -10%, #3a7bff 0%, transparent 60%),
     linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
 }

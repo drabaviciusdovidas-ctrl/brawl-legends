@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@500;700;800;900&display=swap" />
-  <link rel="stylesheet" href="site.css?v=13" />
-  <link rel="stylesheet" href="bravl.css?v=22" />
+  <link rel="stylesheet" href="site.css?v=14" />
+  <link rel="stylesheet" href="bravl.css?v=23" />
 <style>.coin-card{border-color:#2fae4e;background:linear-gradient(135deg,#e8fbe9,#fff)}.coin-card .vip-h>b{color:#1d8a3b;display:flex;align-items:center;gap:8px}.cc-tx{width:30px;height:30px}.cc-mini{width:20px;height:20px}.cc-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0}.cc-pack{display:grid;gap:2px;justify-items:center;padding:10px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;font:inherit}.cc-pack b{display:flex;align-items:center;gap:6px;font-size:18px}.cc-pack small{font-weight:700;opacity:.75}.cc-pack.on{background:#ffe08a}.cc-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}.cc-f{display:grid;gap:4px;font-weight:700;font-size:14px;flex:1 1 130px;max-width:220px}.cc-f input{width:100%;box-sizing:border-box;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:17px}.cc-eq{font-weight:800;font-size:22px;padding-bottom:10px}#ccBuy:disabled{opacity:.5;cursor:not-allowed}</style>
 </head>
 <body>
@@ -28,13 +28,13 @@
       <a href="#/guide" data-route="guide">Гайд</a>
       <a href="#/modes" data-route="modes">Режимы</a>
       <a href="#/rewards" data-route="rewards">Награды</a>
-      <a href="#/ranks" data-route="ranks">Привилегии</a>
+      <a href="#/donate" data-route="donate" class="nav-don"><img class="tx" src="tx/ic_s_donate.png" alt="">Донат</a>
       <div class="more">
         <button class="more-btn" id="moreBtn" aria-haspopup="true">Ещё <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="more-menu">
-          <a href="#/cities" data-route="cities"><b>Города</b><small>все 28 по порядку</small></a>
-          <a href="#/faq" data-route="faq"><b>FAQ</b><small>частые вопросы</small></a>
-          <a href="#/news" data-route="news"><b>Новости</b><small>что нового</small></a>
+          <a href="#/cities" data-route="cities"><img class="tx mm" src="tx/ic_m_museum.png" alt=""><b>Города</b><small>все 28 по порядку</small></a>
+          <a href="#/faq" data-route="faq"><img class="tx mm" src="tx/ic_m_mystery.png" alt=""><b>FAQ</b><small>частые вопросы</small></a>
+          <a href="#/news" data-route="news"><img class="tx mm" src="tx/ic_u_quests.png" alt=""><b>Новости</b><small>что нового</small></a>
         </div>
       </div>
     </nav>
@@ -54,9 +54,9 @@
         <button class="foot-ip" id="footIp" data-tip="Скопировать IP"></button>
         <div class="socials" id="footSocial"></div>
       </div>
-      <div><h4>Игра</h4><a href="#/tree">Дерево веток</a><a href="#/gods">Боги</a><a href="#/cities">Города</a><a href="#/modes">Режимы</a></div>
-      <div><h4>Помощь</h4><a href="#/guide">Гайд</a><a href="#/rewards">Награды</a><a href="#/faq">FAQ</a><a href="#/news">Новости</a></div>
-      <div><h4>Аккаунт</h4><a href="#/register">Регистрация</a><a href="#/login">Вход</a><a href="#/cabinet">Кабинет</a><a href="download/BrawlLegends-Launcher-setup.exe">Лаунчер</a></div>
+      <div><h4><img class="tx mm" src="tx/ic_m_gamepad.png" alt="">Игра</h4><a href="#/tree">Дерево веток</a><a href="#/gods">Боги</a><a href="#/cities">Города</a><a href="#/modes">Режимы</a><a href="#/donate">Донат</a></div>
+      <div><h4><img class="tx mm" src="tx/ic_u_guide.png" alt="">Помощь</h4><a href="#/guide">Гайд</a><a href="#/rewards">Награды</a><a href="#/faq">FAQ</a><a href="#/news">Новости</a></div>
+      <div><h4><img class="tx mm" src="tx/ic_v_heart.png" alt="">Аккаунт</h4><a href="#/register">Регистрация</a><a href="#/login">Вход</a><a href="#/cabinet">Кабинет</a><a href="download/BrawlLegends-Launcher-setup.exe">Лаунчер</a></div>
     </div>
     <p class="muted tiny legal">© <span id="footYear">2024–2027</span> работает BrawlLegends.
       Не является официальным продуктом Minecraft или Supercell. Не одобрено и не связано с Mojang, Microsoft или Supercell.</p>
@@ -67,8 +67,8 @@
   <button class="to-top" id="toTop" aria-label="Наверх"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
   <div class="tip" id="tip" hidden></div>
   <div class="toast" id="toast" hidden></div>
-  <script src="data.js?v=27"></script>
+  <script src="data.js?v=28"></script>
   <script src="goditems.js?v=13"></script>
-  <script src="site.js?v=31"></script>
+  <script src="site.js?v=32"></script>
 </body>
 </html>
