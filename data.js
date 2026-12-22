@@ -16,7 +16,7 @@ window.BL = {
       discord: "https://discord.gg/gWzd7F3qYj",
       telegram: "https://t.me/BrawlLegendsOff",
       tiktok: "https://www.tiktok.com/@kibersport_0_0",
-      youtube: "",
+      youtube: "https://www.youtube.com/@BrawlLegends_Off",
     },
   },
 

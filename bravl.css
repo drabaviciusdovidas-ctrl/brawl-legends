@@ -1373,3 +1373,4 @@ img.i { width: 1.25em; height: 1.25em; object-fit: contain; flex: none; vertical
 .godstrip .mc-name { font-size: 24px !important; } .godstrip .mc-side, .godstrip .mcs { font-size: 16px !important; } .godstrip .ok-mc, .godstrip .wip-mc { display: none; }
 @media (max-width: 1000px) { .mc-card .mc-name, .godstrip .mc-name { font-size: 20px !important; padding: 3px 7px 5px; } }
 @media (max-width: 720px) { .godstrip { grid-template-columns: repeat(2, 1fr); gap: 12px; } .mc-card, .godstrip .mc-card { padding: 18px 8px 12px; } .mc-card .mc-name, .godstrip .mc-name { font-size: 20px !important; padding: 3px 7px 5px; } .mc-ab span { padding: 4px 6px; } }
+.mc-ab span { min-width: 0; overflow-wrap: anywhere; }
