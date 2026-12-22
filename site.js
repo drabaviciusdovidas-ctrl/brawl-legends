@@ -1123,11 +1123,6 @@ function skinCardHtml() {
           <a class="btn blue sm" id="skDl" hidden download>${ic("download")}Скачать</a>
           <button type="button" class="btn ghost sm" id="skDel" hidden>Удалить</button>
         </div>
-        <div class="sk-game" id="skGame" hidden>
-          <div class="dl-h">Поставить в игре</div>
-          <button type="button" class="cmdcopy" id="skCmd"><code></code>${ic("copy")}</button>
-          <p class="hint">Команда SkinsRestorer. Работает, когда сайт доступен из интернета (на brawllegends.com) — с localhost сервер скин не скачает.</p>
-        </div>
       </div>
     </div>
   </div>`;
@@ -1207,7 +1202,6 @@ async function bindSkin() {
       skinState("");
       const img = new Image(); img.onload = () => { renderFaces(img); const pf = $("#pfSkin"); if (pf && !me.minecraft) { pf.src = drawFace(img, 120); pf.classList.add("face"); } }; img.src = SKIN.url;
       $("#skDl").hidden = false; $("#skDl").href = API + info.url; $("#skDl").setAttribute("download", me.login + ".png"); $("#skDel").hidden = false;
-      showGameCmd(info);
     } else skinState("Не загружен");
   } catch (e) { skinState("Ошибка: " + e.message, "bad"); }
   show3d(SKIN.url);
@@ -1240,7 +1234,7 @@ async function bindSkin() {
   $("#skModel").onclick = async (e) => {
     const b = e.target.closest("button"); if (!b) return; setModelUi(b.dataset.m); show3d(SKIN.url);
     const img = new Image(); img.onload = () => renderFaces(img); if (SKIN.url) img.src = SKIN.url;
-    if (!SKIN.file && SKIN.saved?.has) { try { SKIN.saved = await fetch(`${API}/api/me/skin/model?model=${SKIN.model}`, { method: "POST", headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()); showGameCmd(SKIN.saved); toast("Модель рук сохранена"); } catch {} }
+    if (!SKIN.file && SKIN.saved?.has) { try { SKIN.saved = await fetch(`${API}/api/me/skin/model?model=${SKIN.model}`, { method: "POST", headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()); toast("Модель рук сохранена"); } catch {} }
   };
 
   $(".sk-ctrl").onclick = (e) => {
@@ -1259,7 +1253,7 @@ async function bindSkin() {
       if (!r.ok) throw new Error(data.error || "Ошибка " + r.status);
       SKIN.saved = data; SKIN.file = null; card.classList.remove("dirty");
       skinState("Сохранён только что", "ok"); toast("Скин сохранён!", "check"); burst(innerWidth / 2, innerHeight / 2);
-      $("#skDl").hidden = false; $("#skDl").href = data.url; $("#skDel").hidden = false; showGameCmd(data);
+      $("#skDl").hidden = false; $("#skDl").href = data.url; $("#skDel").hidden = false;
       const img = new Image(); img.onload = () => { const pf = $("#pfSkin"); if (pf && !me.minecraft) { pf.src = drawFace(img, 120); pf.classList.add("face"); } }; img.src = data.url + "?t=" + Date.now();
     } catch (e) { skinErr(e.message); $("#skSave").disabled = false; }
     finally { $("#skSave").classList.remove("busy"); }
@@ -1268,7 +1262,7 @@ async function bindSkin() {
   $("#skDel").onclick = async () => {
     if (!confirmInline($("#skDel"))) return;
     try { await api("/me/skin", { method: "DELETE" }); } catch (e) { return skinErr(e.message); }
-    SKIN.saved = null; SKIN.url = null; SKIN.file = null; $("#skFaces").innerHTML = ""; $("#skDl").hidden = $("#skDel").hidden = true; $("#skGame").hidden = true;
+    SKIN.saved = null; SKIN.url = null; SKIN.file = null; $("#skFaces").innerHTML = ""; $("#skDl").hidden = $("#skDel").hidden = true;
     skinState("Не загружен"); show3d(null); toast("Скин удалён", "info");
   };
 }
@@ -1280,12 +1274,6 @@ function confirmInline(btn) {
   return false;
 }
 
-function showGameCmd(info) {
-  const box = $("#skGame"); if (!box || !info?.has) return;
-  const full = (API || location.origin) + info.url;
-  const cmd = `/skin url ${full} ${info.model === "slim" ? "slim" : "classic"}`;
-  box.hidden = false; $("#skCmd code").textContent = cmd; $("#skCmd").onclick = () => copyText(cmd, "Команда скопирована");
-}
 
 
 /* =====================  Покупка донатов  ===================== */
