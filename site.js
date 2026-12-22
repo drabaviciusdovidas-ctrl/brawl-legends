@@ -439,7 +439,7 @@ const pages = {
         { title: "16 богов", color: "#ffc93c", icon: "crown", tx: "titul", href: "#/gods", text: "Олимп, Египет, Асгард и Подземное царство. Защита до 40 и ульта на Shift + ПКМ." },
         { title: "Режимы Brawl Stars", color: "#ff4d5e", icon: "swords", tx: "g_modes", href: "#/modes", text: `Захват кристаллов, Броулбол, Нокаут и ещё ${BL.modes.filter((m) => m.cmd).length - 3} режима с кубками — /game.` },
         { title: "Эффекты веток", color: "#a259ff", icon: "bolt", tx: "s_hyper", href: "#/guide?effects", text: "Уровни I–IV: каждый город ветки усиливает её способность, бог даёт ульту." },
-        { title: "Рыбалка", color: "#4cd964", icon: "fish", tx: "s_hook", href: "#/rewards?fish", text: "Шесть удочек бравлеров — от удочки Шелли до удочки акулы Леона." },
+        { title: "Рыбалка", color: "#4cd964", icon: "fish", tx: "s_hook", href: "#/guide?fish", text: "Шесть удочек бравлеров — от удочки Шелли до удочки акулы Леона." },
         { title: "Подарки и кейсы", color: "#ff5ec7", icon: "gift", tx: "s_stardrop", href: "#/rewards", text: "Подарок каждый день, ежедневный кейс, кейс с титулами и боевой пропуск." },
       ].map(featCard).join("")}</div>
     </div></section>
@@ -709,37 +709,15 @@ const pages = {
 
   rewards() {
     const q = location.hash.split("?")[1];
-    const ways = [
-      ["#ff5ec7", ic("gift"), "Подарки дня", "Один подарок в день, семь дней по кругу: монеты, старкоины, ключи и стардроп.", "/подарки"],
-      ["#ffc93c", ic("target"), "Рулетка", "Раз в 24 часа крути рулетку внизу этой страницы.", "", "wheel"],
-      ["#4cd964", tx("trophy"), "Бравлер дня", "Очки за победы в автоивентах и голы в Броулболе. В 00:00 (МСК) трое лучших получают 1000 монет + 30 старкоинов, 600 + 20 и 300 + 10.", "/bday"],
-      ["#ff8a3d", ic("crown"), "Путь к славе", "Кубки за победы в мини-играх. 42 этапа: монеты, старкоины, ключи и ресурсы.", "/путь-славы", "glory"],
-      ["#2f8bff", ic("star"), "BrawlPass", "Задания дня и недели, награды по уровням сезона.", "/bp"],
-      ["#a259ff", tx("goldcoin"), "Промокоды", "Коды выходят в Discord и Telegram. Вводи их в игре.", "/promo код"],
-      ["#2fd9c8", tx("s_hook"), "Рыбалка", "Шесть удочек бравлеров, от Шелли до Леона.", "", "fish"],
-    ];
-    view.innerHTML = `${pageHero("Каждый день", "Награды", "Всё, за что на сервере дают награды, и ежедневная рулетка.", "gift", "#ff5ec7")}
+    view.innerHTML = `${pageHero("Каждый день", "Награды", "Подарок дня на сервере и бесплатная рулетка раз в сутки.", "gift", "#ff5ec7")}
     <section class="section"><div class="wrap">
-      ${sectionHead("За что дают награды", "")}
-      <div class="grid g3 rw-ways">${ways.map(([c, i, t, d, cmd, to]) => `<div class="card case pop lift" style="--c:${c}"><span class="case-ic ${i.startsWith("<svg") ? "" : "tx-ic"}">${i}</span><h3>${t}</h3><p class="muted">${d}</p>${cmd ? `<p><kbd class="cmd">${cmd}</kbd></p>` : ""}${to ? `<button type="button" class="btn blue sm" data-to="${to}">Показать</button>` : ""}</div>`).join("")}</div>
       ${sectionHead("Подарки дня", "<kbd class='cmd'>/подарки</kbd> · <kbd class='cmd'>/gifts</kbd> · <kbd class='cmd'>/daily</kbd>")}
       <div class="card gift-board pop"><div class="gift-row big">${BL.gifts.map((g, i) => giftCard(g, i)).join("")}</div>
         <div class="gift-rules"><span>${ic("check")}Один подарок в календарный день</span><span>${ic("check")}Пропуск не сжигает серию</span><span>${ic("check")}После 7-го дня — по кругу</span></div></div>
-      ${sectionHead("Кейсы", "Открывать — <kbd class='cmd'>/gps</kbd> → «Кейсы»")}
-      <div class="grid g2">
-        <div class="card case pop lift" style="--c:#2f8bff"><span class="case-ic tx-ic">${tx("g_mystery")}</span><h3>Ежедневный кейс</h3><p class="muted">Ключ — в подарке 3-го дня («Большой ящик»), на «Пути к славе» и в рулетке.</p></div>
-        <div class="card case pop lift" style="--c:#ffc93c"><span class="case-ic tx-ic">${tx("titul")}</span><h3>Кейс с титулами</h3><p class="muted">Ключ — в подарке 7-го дня («Мегаящик»). Титулы показываются рядом с ником.</p></div>
-      </div>
-      <div id="glory">${sectionHead("Путь к славе", "Кубки дают за победы в мини-играх, награды забираются по порядку")}</div>
-      <div class="card pop"><div class="glory-list">${BL.glory.map(([c, r], i) => `<div class="glory-row"><span class="gl-n">${i + 1}</span><span class="gl-c">${tx("trophy")}${c.toLocaleString("ru-RU")}</span><b>${r}</b></div>`).join("")}</div></div>
-      <div id="fish">${sectionHead("Рыбалка", "Удочки бравлеров — покупаются по очереди, без крафта")}</div>
-      <div class="card pop">${rodsHtml()}<p class="muted tiny" style="margin:12px 0 0">Ловля — ${kbdHtml("ЛКМ")}. Удочки неразрушаемые, на них ванильные чары.</p></div>
       <div id="wheel">${sectionHead("Рулетка", "Одно вращение каждые 24 часа, бесплатно")}</div>
       <div class="card wheel-card pop" id="wheelBox"><p class="muted">Загружаем рулетку…</p></div>
     </div></section>`;
-    const show = (id) => $("#" + id)?.scrollIntoView({ block: "start", behavior: q ? "auto" : "smooth" });
-    $$("[data-to]").forEach((b) => (b.onclick = () => show(b.dataset.to)));
-    if (["fish", "glory", "wheel"].includes(q)) setTimeout(() => show(q), 30);
+    if (q === "wheel") setTimeout(() => $("#wheel")?.scrollIntoView({ block: "start" }), 30);
     mountWheel($("#wheelBox"));
   },
   // Раздела «Команды» больше нет: старые ссылки ведут в гайд.

@@ -1110,13 +1110,8 @@ img.tx:not(.vec) { image-rendering: pixelated; }
 .role-badge.r-helper, .chip-role.r-helper { background: linear-gradient(180deg, #e6f9cf, #a6e36e); }
 .lc-field { display: grid; gap: 4px; }
 
-/* Награды: рулетка и Путь к славе */
-#wheel, #glory, #fish { scroll-margin-top: 90px; }
-.rw-ways .case { display: flex; flex-direction: column; align-items: center; gap: 8px; } .rw-ways .case p { margin: 0; } .rw-ways .btn { margin-top: auto; }
-.glory-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 6px 14px; max-height: 420px; overflow: auto; }
-.glory-row { display: grid; grid-template-columns: 32px 92px 1fr; gap: 8px; align-items: center; padding: 7px 8px; border-bottom: 2px solid rgba(20,30,70,.1); font-size: 14px; }
-.gl-n { display: grid; place-items: center; height: 26px; border-radius: 8px; background: var(--ink); color: var(--yellow); font-weight: 900; font-size: 13px; }
-.gl-c { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; white-space: nowrap; } .gl-c .tx { width: 20px; height: 20px; object-fit: contain; }
+/* Награды: рулетка */
+#wheel { scroll-margin-top: 90px; }
 .wheel-card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
 .wheel-card > p { grid-column: 1 / -1; padding: 22px; margin: 0; } .wheel-card.flat { grid-template-columns: 1fr; }
 .wheel-stage { background: #2b3a63; border-right: 3px solid var(--ink); box-shadow: inset 0 -86px 0 #222e50; } .wheel-stage canvas { display: block; width: 100%; height: 560px; touch-action: pan-y; }
