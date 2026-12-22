@@ -1478,7 +1478,7 @@ async function openBuy(rankId) {
   const none = !info.providers.length && !ext;
   const d = $("#drawer");
   d.innerHTML = `<div class="dr-top"><div class="crumbs"><span>Донат</span><span>›</span><span>Покупка</span></div><button class="x" data-close aria-label="Закрыть">${ic("close")}</button></div>
-    ${r.kase ? `<div class="buy-case" style="--c:${r.color}">${tx(r.img)}</div>` : ""}<div class="buy-head rk-${r.id}" style="--rc:${r.color}">${rtag(r, "buy-tag")}${r.days ? `<span class="buy-days">на ${r.days} дней</span>` : ""}<div class="buy-price"><b>${prod?.price_rub ?? r.price}</b> ₽${prod?.price_eur ? `<small>или ${prod.price_eur.toFixed(2)} €</small>` : ""}</div></div>
+    ${r.kase ? `<div class="buy-case" style="--c:${r.color}">${tx(r.img)}</div>` : ""}<div class="buy-head rk-${r.id}" style="--rc:${r.color}"><div class="buy-what">${rtag(r, "buy-tag")}${r.days ? `<span class="buy-days">${r.days} дней</span>` : r.temp ? `<span class="buy-days ever">Навсегда</span>` : ""}</div><div class="buy-price"><b>${prod?.price_rub ?? r.price}</b> ₽</div></div>
     <ul class="buy-perks">${r.perks.slice(0, r.vip ? 6 : 4).map(([c, dd]) => `<li><code>${esc(c)}</code> ${esc(dd)}</li>`).join("")}${!r.vip && r.perks.length > 4 ? `<li class="muted">и ещё ${r.perks.length - 4}…</li>` : ""}</ul>
     <form id="buyForm" novalidate>
       <div class="field"><label for="buyNick">Ник на сервере</label><input id="buyNick" value="${esc(nick)}" maxlength="16" autocomplete="off" placeholder="например kwaki4_" required><span class="hint">${r.coins ? "Старкоины придут" : r.kase ? "Ключи придут" : "Привилегия выдаётся"} на этот ник. Можно купить в подарок другу.</span></div>
@@ -1821,9 +1821,13 @@ function bindRoute() {
 }
 
 /* =====================  Роутер и глобальные мелочи  ===================== */
+const PATHS = ["tree", "gods", "cities", "guide", "modes", "donate", "rewards", "faq", "news"];
 function go(hash) { if (location.hash !== hash) location.hash = hash; else route(); }
 async function route() {
-  const name = location.hash.replace(/^#\/?/, "").split("?")[0] || "home";
+  // адреса вида brawllegends.com/donate: их открывают из поиска; по меню дальше ходим через #/
+  const seg = location.pathname.split("/").pop();
+  if (location.hash && PATHS.includes(seg)) history.replaceState(null, "", location.pathname.slice(0, -seg.length) + location.search + location.hash);
+  const name = location.hash.replace(/^#\/?/, "").split("?")[0] || (PATHS.includes(seg) ? seg : "home");
   const key = { start: "guide", pay: "donate", ranks: "donate" }[name] || name;
   $$(".links a, .more-menu a").forEach((a) => a.classList.toggle("active", a.dataset.route === key));
   $("#moreBtn")?.classList.toggle("active", $$(".more-menu a").some((a) => a.dataset.route === key));
@@ -1832,7 +1836,7 @@ async function route() {
   window.scrollTo(0, 0);
   view.classList.remove("enter"); void view.offsetWidth; view.classList.add("enter");
   await (pages[name] || pages.notfound)();
-  document.title = ({ home: "BrawlLegends", tree: "Дерево веток", gods: "Боги", cities: "Города", guide: "Гайд", modes: "Режимы", donate: "Донат", pay: "Оплата", rewards: "Награды", faq: "FAQ", news: "Новости", login: "Вход", register: "Регистрация", cabinet: "Кабинет", admin: "Админка" }[name] || "BrawlLegends") + (name === "home" ? "" : " · BrawlLegends");
+  document.title = ({ home: "BrawlLegends — Minecraft-сервер в стиле Brawl Stars", tree: "Дерево веток", gods: "Боги", cities: "Города", guide: "Гайд", modes: "Режимы", donate: "Донат", pay: "Оплата", rewards: "Награды", faq: "FAQ", news: "Новости", login: "Вход", register: "Регистрация", cabinet: "Кабинет", admin: "Админка" }[name] || "BrawlLegends") + (name === "home" ? "" : " · BrawlLegends");
 }
 window.addEventListener("hashchange", route);
 $("#burger").onclick = () => $("#links").classList.toggle("open");

@@ -3,16 +3,33 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BrawlLegends</title>
-  <meta name="description" content="BrawlLegends — Minecraft-сервер в стиле Brawl Stars: 28 городов, дерево веток, 16 богов, режимы Brawl, рыбалка, подарки дня и свой лаунчер." />
+  <title>BrawlLegends — Minecraft-сервер в стиле Brawl Stars</title>
+  <meta name="description" content="Официальный сайт BrawlLegends — Minecraft-сервера в стиле Brawl Stars. 28 городов, 16 богов, режимы, кейсы и свой лаунчер. IP: mc.brawllegends.com, версии 1.20.4–1.21.11." />
   <meta name="theme-color" content="#1b4fd8" />
+  <script>
+    // canonical: один главный адрес для поиска, даже если открыли зеркало
+    (function () {
+      var P = { tree: 1, gods: 1, cities: 1, guide: 1, modes: 1, donate: 1, rewards: 1, faq: 1, news: 1 }, s = location.pathname.split("/").pop(), l = document.createElement("link");
+      l.rel = "canonical"; l.href = "https://brawllegends.com/" + (P[s] ? s : ""); document.head.appendChild(l);
+    })();
+  </script>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BrawlLegends" />
+  <meta property="og:title" content="BrawlLegends — Minecraft-сервер в стиле Brawl Stars" />
+  <meta property="og:description" content="28 городов, 16 богов, режимы, кейсы и свой лаунчер. IP: mc.brawllegends.com" />
+  <meta property="og:url" content="https://brawllegends.com/" />
+  <meta property="og:image" content="https://brawllegends.com/og.jpg" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://brawllegends.com/#site","name":"BrawlLegends","alternateName":["Brawl Legends","Бравл Легендс","brawllegends.com"],"url":"https://brawllegends.com/","inLanguage":"ru"},{"@type":"Organization","@id":"https://brawllegends.com/#org","name":"BrawlLegends","url":"https://brawllegends.com/","logo":"https://brawllegends.com/logo.png"}]}</script>
+  <link rel="icon" type="image/png" sizes="512x512" href="logo.png" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="alternate icon" href="tx/stardrop.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@500;700;800;900&display=swap" />
   <link rel="stylesheet" href="site.css?v=14" />
-  <link rel="stylesheet" href="bravl.css?v=30" />
+  <link rel="stylesheet" href="bravl.css?v=31" />
 <style>.coin-card{border-color:#2fae4e;background:linear-gradient(135deg,#e8fbe9,#fff)}.coin-card .vip-h>b{color:#1d8a3b;display:flex;align-items:center;gap:8px}.cc-tx{width:30px;height:30px}.cc-mini{width:20px;height:20px}.cc-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0}.cc-pack{display:grid;gap:2px;justify-items:center;padding:10px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;font:inherit}.cc-pack b{display:flex;align-items:center;gap:6px;font-size:18px}.cc-pack small{font-weight:700;opacity:.75}.cc-pack.on{background:#ffe08a}.cc-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}.cc-f{display:grid;gap:4px;font-weight:700;font-size:14px;flex:1 1 130px;max-width:220px}.cc-f input{width:100%;box-sizing:border-box;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:17px}.cc-eq{font-weight:800;font-size:22px;padding-bottom:10px}#ccBuy:disabled{opacity:.5;cursor:not-allowed}</style>
 </head>
 <body>
@@ -44,7 +61,7 @@
     <button class="burger" id="burger" aria-label="Меню"><i></i><i></i><i></i></button>
   </header>
 
-  <main id="view" class="enter"></main>
+  <main id="view" class="enter"><section class="phero"><div class="wrap phero-in"><div><h1 class="st">BrawlLegends</h1><p>Minecraft-сервер в стиле Brawl Stars. Проходи города, собирай броню, выбирай ветку и дойди до своего бога. IP: mc.brawllegends.com, версии 1.20.4–1.21.11.</p><p><a href="/guide">Гайд</a> · <a href="/tree">Дерево веток</a> · <a href="/gods">Боги</a> · <a href="/cities">Города</a> · <a href="/modes">Режимы</a> · <a href="/rewards">Награды</a> · <a href="/donate">Донат</a> · <a href="/faq">FAQ</a></p></div></div></section></main>
 
   <footer class="foot">
     <div class="foot-grid">
@@ -66,8 +83,8 @@
   <button class="to-top" id="toTop" aria-label="Наверх"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
   <div class="tip" id="tip" hidden></div>
   <div class="toast" id="toast" hidden></div>
-  <script src="data.js?v=35"></script>
+  <script src="data.js?v=36"></script>
   <script src="goditems.js?v=13"></script>
-  <script src="site.js?v=40"></script>
+  <script src="site.js?v=41"></script>
 </body>
 </html>

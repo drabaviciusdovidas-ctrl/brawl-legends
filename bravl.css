@@ -1292,10 +1292,10 @@ img.i { width: 1.25em; height: 1.25em; object-fit: contain; flex: none; vertical
 @media (max-width: 800px) { .cl-notes { grid-template-columns: 1fr; } .cl-notes p + p { border-left: 0; border-top: 3px solid var(--ink); } }
 
 /* --- кейсы --- */
-.cs-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; align-items: start; }
-.cs { grid-column: span 2; background: #0d1c52; color: #fff; border: 4px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 0 6px 0 var(--ink); }
+.cs-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; align-items: stretch; } .cs { display: flex; flex-direction: column; } .cs-b { flex: 1; align-content: start; }
+.cs { grid-column: span 3; background: #0d1c52; color: #fff; border: 4px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 0 6px 0 var(--ink); }
 .cs:nth-child(-n+2) { grid-column: span 3; }
-.cs-art { position: relative; height: 232px; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 80%, #000); border-bottom: 5px solid var(--c); } .cs:nth-child(n+3) .cs-art { height: 190px; } .cs-box { position: relative; width: 168px; height: 168px; filter: drop-shadow(0 9px 0 rgba(0,0,0,.28)); transition: transform .2s; } .cs:nth-child(n+3) .cs-box { width: 138px; height: 138px; } .cs:hover .cs-box { transform: translateY(-5px) scale(1.05); } .cs-bg { position: absolute; width: 420px; height: 420px; right: -120px; top: -90px; opacity: .1; filter: brightness(0) invert(1); }
+.cs-art { position: relative; height: 232px; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 80%, #000); border-bottom: 5px solid var(--c); } .cs-box { position: relative; width: 168px; height: 168px; filter: drop-shadow(0 9px 0 rgba(0,0,0,.28)); transition: transform .2s; } .cs:nth-child(n+3) .cs-box { width: 138px; height: 138px; } .cs:hover .cs-box { transform: translateY(-5px) scale(1.05); } .cs-bg { position: absolute; width: 420px; height: 420px; right: -120px; top: -90px; opacity: .1; filter: brightness(0) invert(1); }
 .cs-b { padding: 16px 18px 18px; display: grid; gap: 12px; } .cs-b h3 { font: 400 24px/1.1 var(--head); margin: 0; color: var(--c); text-shadow: 0 3px 0 rgba(0,0,0,.4); } .cs-b > p { margin: 0; font-weight: 600; line-height: 1.45; }
 .cs-free { display: flex; align-items: center; gap: 8px; color: #ffe08a; font-size: 14.5px; } .cs-free img { width: 24px; height: 24px; }
 .cs details { background: #142a70; border: 3px solid var(--ink); border-radius: 10px; } .cs summary { cursor: pointer; padding: 10px 14px; font-weight: 800; } .cs summary em { font-style: normal; color: #a9b8ee; margin-left: 6px; }
@@ -1356,5 +1356,6 @@ img.i { width: 1.25em; height: 1.25em; object-fit: contain; flex: none; vertical
 .don-ranks .stag.rk-tagbig { filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
 
 /* --- навсегда или на 30 дней --- */
-.rk-buy { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; } .rk-buy .btn { display: grid; justify-items: center; gap: 1px; padding: 8px 4px; font-size: 19px; line-height: 1.1; } .rk-buy .btn:only-child { grid-column: 1 / -1; } .rk-buy small { font: 800 13px var(--body); }
-.buy-days { font-weight: 800; }
+.rk-buy { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; } .rk-buy .btn { display: grid; justify-items: center; gap: 1px; padding: 8px 4px; font-size: 19px; line-height: 1.1; } .rk-buy .btn:only-child { grid-column: 1 / -1; } .rk-buy small { font: 400 15px/1.15 var(--head); color: #fff; text-shadow: 0 2px 0 var(--ink); }
+.buy-what { display: grid; justify-items: start; gap: 8px; min-width: 0; } .buy-what .buy-tag { max-width: 100%; object-fit: contain; } .buy-price { flex: none; white-space: nowrap; }
+.buy-days { font: 400 17px/1 var(--head); color: var(--ink); background: linear-gradient(#ffe36a, #ffc21f); border: 3px solid #000; border-radius: 10px; padding: 6px 12px 7px; box-shadow: 0 3px 0 #000; } .buy-days.ever { background: linear-gradient(#8ff09c, #3fc65a); }

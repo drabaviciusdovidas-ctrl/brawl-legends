@@ -218,22 +218,6 @@ window.BL = {
       { n: "#@%**", r: "LEGENDARY" },
       { n: "Трогаю траву", r: "LEGENDARY" },
     ] },
-    { id: "case-daily_case", name: "Ежедневный кейс", img: "box_small", color: "#4fd9b0", price: 29, free: "Ключ дают бесплатно в подарке 3-го дня", text: "Монеты, кубки, стардропы и маленький шанс на привилегию.", drops: [
-      { tx: "trophy", n: "Кубки", r: "COMMON" },
-      { tx: "goldcoin", n: "32 голдкоина", r: "COMMON" },
-      { tx: "ic_s_stardrop", n: "Стардроп", r: "COMMON" },
-      { tx: "trophy", n: "Кубки, побольше", r: "RARE" },
-      { tx: "goldcoin", n: "64 голдкоина", r: "RARE" },
-      { tx: "gravicoin", n: "8 гравикойнов", r: "RARE" },
-      { tx: "trophy", n: "Кубки, много", r: "EPIC" },
-      { tx: "ic_s_stardrop", n: "2 стардропа", r: "RARE" },
-      { tx: "goldcoin", n: "128 голдкоинов", r: "EPIC" },
-      { tx: "goldcoin", n: "192 голдкоина", r: "LEGENDARY" },
-      { tx: "gravicoin", n: "16 гравикойнов", r: "EPIC" },
-      { tx: "gravicoin", n: "32 гравикойна", r: "LEGENDARY" },
-      { tx: "ic_s_stardrop", n: "3 стардропа", r: "EPIC" },
-      { rank: "rare", r: "LEGENDARY" },
-    ] },
   ],
 
   // Магазин за старкоины — как в меню /shop на сервере (DeluxeMenus: points_shop, shop_hyper, shop_passives, shop_gadgets).
