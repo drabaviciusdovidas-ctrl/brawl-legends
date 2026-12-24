@@ -616,15 +616,6 @@ const pages = {
         </section>
 
         ${head("earn")}
-          <div class="g-tiles">
-            ${tile("ic_m_pin_mine", "Шахта", "Копай гемы и кристаллы, меняй их в банке у Шелли")}
-            ${tile("ic_u_quests", "Квесты", `Бравлеры в 12 городах платят от 800 до 7000 голдкоинов за задание. Список: ${cmd("/quests")}. За раз можно взять одно`)}
-            ${tile("rod", "Рыбалка", "Клюнуло: кликай ЛКМ и держи крючок в зоне рыбы. На «РЫВОК!» не кликай, леска лопнет")}
-            ${tile("ic_mode_bb", "Режимы", "Очки за победы и голы. Трое лучших за день получают 1000, 600 и 300 голдкоинов и старкоины")}
-            ${tile("s_stardrop", "Подарок дня", `${cmd("/подарки")} каждый день, на 7-й день Мегаящик. Пропуск серию не сбрасывает`)}
-            ${tile("ic_casino_chip", "Рулетка", `Раз в сутки бесплатно на этом сайте, в разделе <a href="#/rewards?wheel">Награды</a>`)}
-          </div>
-          <div class="g-cur">${BL.economy.map((e) => `<div>${tx({ gold: "goldcoin", gravi: "gravicoin", star: "starcoin" }[e.id])}<b>${esc(e.name)}</b><small>${esc(e.text)}</small></div>`).join("")}</div>
         </section>
 
         ${head("armor")}
@@ -781,11 +772,8 @@ const pages = {
 
   rewards() {
     const q = location.hash.split("?")[1];
-    view.innerHTML = `${pageHero("Каждый день", "Награды", "Подарок дня на сервере и бесплатная рулетка раз в сутки.", "gift", "#ff5ec7")}
+    view.innerHTML = `${pageHero("Каждый день", "Награды", "Бесплатная рулетка раз в сутки.", "gift", "#ff5ec7")}
     <section class="section"><div class="wrap">
-      ${sectionHead("Подарки дня", "<kbd class='cmd'>/подарки</kbd> · <kbd class='cmd'>/gifts</kbd> · <kbd class='cmd'>/daily</kbd>", "", "s_stardrop")}
-      <div class="card gift-board pop"><div class="gift-row big">${BL.gifts.map((g, i) => giftCard(g, i)).join("")}</div>
-        <div class="gift-rules"><span>${ic("check")}Один подарок в календарный день</span><span>${ic("check")}Пропуск не сжигает серию</span><span>${ic("check")}После 7-го дня — по кругу</span></div></div>
       <div id="wheel">${sectionHead("Рулетка", "Одно вращение каждые 24 часа, бесплатно", "", "box_small")}</div>
       <div class="reel-card pop" id="wheelBox"><p class="muted">Загружаем рулетку…</p></div>
     </div></section>`;
